@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   copiarASiguientes,
   insertarConcepto,
@@ -8,6 +8,7 @@ import {
 import { calcularBalance } from '../../dominio/balance'
 import { mesDe } from '../../dominio/fecha'
 import { mesLargo, type Mes } from '../../dominio/periodo'
+import { useImprimir } from '../impresion/useImprimir'
 import type { Planilla } from '../planillas/api'
 import type { AlmacenHoja } from './almacen'
 import { AvisoDeshacer } from './AvisoDeshacer'
@@ -29,6 +30,11 @@ export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
     () => calcularBalance({ conceptos, saldoInicial }, meses),
     [conceptos, saldoInicial, meses],
   )
+  const { imprimir, guardando, error: errorImprimir, olvidarError } = useImprimir()
+  const sinGuardar = foto.estado.tipo !== 'guardado' || foto.avisos.length > 0
+  useEffect(() => {
+    if (errorImprimir && !sinGuardar) olvidarError()
+  }, [errorImprimir, sinGuardar, olvidarError])
   const [cambiaPeriodo, setCambiaPeriodo] = useState(false)
   const [abierta, setAbierta] = useState<{ conceptoId: string; mes: Mes } | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
@@ -70,10 +76,13 @@ export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
         balance={balance}
         moneda={moneda}
         alCambiarPeriodo={() => setCambiaPeriodo(true)}
+        alImprimir={() => imprimir(id)}
+        esperando={guardando}
       />
       {/* Altura reservada: si el aviso moviera la tabla, el clic que lo provoca fallaría. */}
       <div className="my-2 min-h-10 sm:min-h-5">
         <p role="alert" className="text-egreso line-clamp-2 text-sm sm:line-clamp-1">
+          {errorImprimir && `${errorImprimir} `}
           {foto.avisos[0]}
           {foto.avisos.length > 1 && ` (y ${foto.avisos.length - 1} más)`}
         </p>

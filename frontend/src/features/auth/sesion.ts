@@ -48,6 +48,8 @@ export function crearClienteConsultas() {
   const cliente: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: alFallar }),
     mutationCache: new MutationCache({ onError: alFallar }),
+    // Sin esto, con el equipo sin red todo queda en pausa sin avisar, aunque la app sea local.
+    defaultOptions: { queries: { networkMode: 'always' }, mutations: { networkMode: 'always' } },
   })
   return cliente
 }

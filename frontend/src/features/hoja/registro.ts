@@ -41,6 +41,13 @@ export function retenerHoja(clave: string) {
   }
 }
 
+/** Guarda lo pendiente de una planilla. Devuelve si no queda nada por guardar. */
+export async function guardarHoja(id: string) {
+  for (const [clave, { almacen }] of entradas)
+    if (clave.endsWith(`/${id}`)) return almacen.vaciar()
+  return true
+}
+
 export const guardarHojas = () =>
   Promise.all(Array.from(entradas.values(), (e) => e.almacen.vaciar()))
 

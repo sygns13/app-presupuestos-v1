@@ -26,7 +26,7 @@ export async function entrar(page: Page, cuenta: Cuenta) {
 }
 
 type Monto = [fecha: string, importe: string]
-type DatosPlanilla = {
+export type DatosPlanilla = {
   nombre?: string
   mes?: string
   meses?: number
@@ -35,8 +35,8 @@ type DatosPlanilla = {
   conceptos?: { tipo: 'INGRESO' | 'EGRESO'; nombre: string; montos: Monto[] }[]
 }
 
-/** Crea una planilla por la API y la abre. */
-export async function abrirPlanilla(page: Page, datos: DatosPlanilla = {}) {
+/** Crea una planilla por la API. */
+export async function crearPlanilla(page: Page, datos: DatosPlanilla = {}) {
   const nombre = datos.nombre ?? 'Casa'
   const headers = { Origin: new URL(page.url()).origin }
   const r = await page.request.post('/api/planillas', {
@@ -60,8 +60,16 @@ export async function abrirPlanilla(page: Page, datos: DatosPlanilla = {}) {
     const data = { version: 1, nombre, saldo_inicial: datos.saldo ?? '0', conceptos }
     expect((await page.request.put(`/api/planillas/${id}`, { headers, data })).status()).toBe(200)
   }
+  return id
+}
+
+/** Crea una planilla por la API y la abre. */
+export async function abrirPlanilla(page: Page, datos: DatosPlanilla = {}) {
+  const id = await crearPlanilla(page, datos)
   await page.goto(`/planillas/${id}`)
+  const nombre = datos.nombre ?? 'Casa'
   await expect(page.getByRole('heading', { name: nombre, level: 1 })).toBeVisible()
+  return id
 }
 
 export const celda = (page: Page, nombre: string) =>

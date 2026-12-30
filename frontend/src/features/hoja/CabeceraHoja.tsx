@@ -15,17 +15,38 @@ type Props = {
   balance: Balance
   moneda: Moneda
   alCambiarPeriodo: () => void
+  alImprimir: () => void
+  /** Guardando antes de abrir la impresión. */
+  esperando: boolean
 }
 
 const botonLapiz = 'hover:bg-borde/50 text-texto-suave size-9 shrink-0 rounded-lg'
 
-export function CabeceraHoja({ almacen, foto, balance, moneda, alCambiarPeriodo }: Props) {
+export function CabeceraHoja({
+  almacen,
+  foto,
+  balance,
+  moneda,
+  alCambiarPeriodo,
+  alImprimir,
+  esperando,
+}: Props) {
   const { hoja, meses } = foto
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <Volver />
-        <EstadoGuardado almacen={almacen} foto={foto} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <EstadoGuardado almacen={almacen} foto={foto} />
+          <button
+            type="button"
+            onClick={alImprimir}
+            disabled={esperando}
+            className="border-borde-campo bg-superficie hover:bg-fondo h-9 rounded-lg border px-3.5 text-sm font-medium disabled:opacity-60"
+          >
+            Imprimir
+          </button>
+        </div>
       </div>
       <div className="mt-3 flex flex-col gap-x-8 gap-y-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0 space-y-2">

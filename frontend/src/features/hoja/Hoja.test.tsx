@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -50,7 +51,13 @@ const planilla: Planilla = {
 function abrir() {
   const guardar = vi.fn(async (c: object) => ({ ...planilla, ...c, version: 2 }) as Planilla)
   const almacen = new AlmacenHoja(planilla, { guardar, leer: async () => planilla })
-  render(<Hoja almacen={almacen} planilla={planilla} />, { wrapper: MemoryRouter })
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <Hoja almacen={almacen} planilla={planilla} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
   const lineas = (id: string) =>
     almacen
       .leer()

@@ -22,7 +22,7 @@ Cada slice es vertical (BD → API → UI → tests) y deja la app funcionando e
 | S2 | [Planillas](slices/S2-planillas.md) | Crear, listar, renombrar, duplicar, eliminar | S1 | **Hecho** (2026-12-30) |
 | S3 | [Hoja: ingresos](slices/S3-hoja-ingresos.md) | Anotar ingresos por concepto y fecha, varios por día, con autoguardado | S2 | **Hecho** (2026-12-30) |
 | S4 | [Egresos y balance](slices/S4-egresos-balance.md) | Hoja completa con balance mensual y acumulado | S3 | **Hecho** (2026-12-30) |
-| S5 | [Impresión](slices/S5-impresion.md) | Imprimir o guardar PDF en A4 | S4 | Pendiente |
+| S5 | [Impresión](slices/S5-impresion.md) | Imprimir o guardar PDF en A4 | S4 | **Hecho** (2026-12-30) |
 | S6 | [Pulido](slices/S6-pulido.md) | Gráfico, móvil, accesibilidad, casos de error | S5 | Pendiente |
 | S7 | [Despliegue VPS](slices/S7-despliegue-vps.md) | App en producción con HTTPS, backup y rollback | S6 | Pendiente |
 

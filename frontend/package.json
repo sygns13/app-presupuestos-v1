@@ -38,6 +38,7 @@
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "openapi-typescript": "^7.13.0",
+    "pdfjs-dist": "^6.5.438",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.79.0",

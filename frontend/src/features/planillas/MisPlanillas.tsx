@@ -7,6 +7,7 @@ import { Menu } from '../../componentes/Menu'
 import { textoQueda } from '../../dominio/balance'
 import { desdeApi, formatearDinero } from '../../dominio/importe'
 import { describirPeriodo } from '../../dominio/periodo'
+import { useImprimir } from '../impresion/useImprimir'
 import { consultaPlanillas, useDuplicarPlanilla, type PlanillaResumen } from './api'
 import { EliminarPlanilla, RenombrarPlanilla } from './DialogosPlanilla'
 import { NuevaPlanilla } from './NuevaPlanilla'
@@ -19,6 +20,7 @@ type Abierto =
 export function MisPlanillas() {
   const planillas = useQuery(consultaPlanillas)
   const duplicar = useDuplicarPlanilla()
+  const impresion = useImprimir()
   const [abierto, setAbierto] = useState<Abierto>(null)
   const cerrar = () => setAbierto(null)
   const nueva = () => setAbierto({ tipo: 'nueva' })
@@ -37,7 +39,8 @@ export function MisPlanillas() {
         {duplicar.isSuccess && `Se creó ${duplicar.data.nombre}.`}
       </p>
       <p role="alert" className="text-egreso mt-4 empty:hidden">
-        {duplicar.error && `No se pudo duplicar. ${duplicar.error.message}`}
+        {impresion.error ??
+          (duplicar.error && `No se pudo duplicar. ${duplicar.error.message}`)}
       </p>
 
       <div className="mt-6">
@@ -50,6 +53,7 @@ export function MisPlanillas() {
                   planilla={p}
                   alRenombrar={() => setAbierto({ tipo: 'renombrar', planilla: p })}
                   alDuplicar={() => duplicar.mutate(p.id)}
+                  alImprimir={() => impresion.imprimir(p.id)}
                   alEliminar={() => setAbierto({ tipo: 'eliminar', planilla: p })}
                 />
               ))}
@@ -101,10 +105,11 @@ type PropsTarjeta = {
   planilla: PlanillaResumen
   alRenombrar: () => void
   alDuplicar: () => void
+  alImprimir: () => void
   alEliminar: () => void
 }
 
-function Tarjeta({ planilla: p, alRenombrar, alDuplicar, alEliminar }: PropsTarjeta) {
+function Tarjeta({ planilla: p, alRenombrar, alDuplicar, alImprimir, alEliminar }: PropsTarjeta) {
   const ingresos = desdeApi(p.total_ingresos)
   const egresos = desdeApi(p.total_egresos)
   const saldoInicial = desdeApi(p.saldo_inicial)
@@ -124,6 +129,7 @@ function Tarjeta({ planilla: p, alRenombrar, alDuplicar, alEliminar }: PropsTarj
             acciones={[
               { texto: 'Renombrar', alElegir: alRenombrar },
               { texto: 'Duplicar', alElegir: alDuplicar },
+              { texto: 'Imprimir', alElegir: alImprimir },
               { texto: 'Eliminar', alElegir: alEliminar, peligro: true },
             ]}
           >
