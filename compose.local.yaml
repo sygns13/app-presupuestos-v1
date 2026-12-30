@@ -1,0 +1,14 @@
+# Desarrollo local: usa el contenedor PostgreSQL que ya existe en la máquina.
+services:
+  migrate:
+    networks: [bd]
+  api:
+    networks: [default, bd]
+    ports: ["127.0.0.1:8010:8000"]
+  web:
+    ports: ["127.0.0.1:5180:8080"]
+
+networks:
+  bd:
+    external: true
+    name: ${PG_RED:?}

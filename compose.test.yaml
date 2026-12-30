@@ -1,0 +1,24 @@
+# Pruebas: PostgreSQL desechable, separado del de uso diario. Usar siempre con -p finanzas-test.
+services:
+  db:
+    image: postgres:15.7
+    environment:
+      POSTGRES_DB: ${PG_BD:?}
+      POSTGRES_PASSWORD: solo-pruebas
+      FINANZAS_OWNER_CLAVE: ${FINANZAS_OWNER_CLAVE:?}
+      FINANZAS_APP_CLAVE: ${FINANZAS_APP_CLAVE:?}
+    volumes:
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5441:5432"]
+    healthcheck:
+      # -h obliga a TCP: el servidor temporal de inicialización solo escucha por socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  migrate:
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    ports: ["127.0.0.1:5181:8080"]

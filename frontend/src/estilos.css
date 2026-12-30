@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+/* Tokens de specs/02-ux-ui.md */
+@theme {
+  --color-*: initial;
+  --color-fondo: #faf8f4;
+  --color-superficie: #ffffff;
+  --color-texto: #1f2a2e;
+  --color-texto-suave: #5b676b;
+  --color-borde: #e3dfd6;
+  --color-primario: #1f5f5b;
+  --color-ingreso: #1e7a4c;
+  --color-egreso: #b4472e;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --radius-tarjeta: 10px;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo text-texto font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
