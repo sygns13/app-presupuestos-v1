@@ -10,4 +10,8 @@ export const campoBase =
   'rounded-tarjeta border-borde-campo bg-superficie border px-3 aria-invalid:border-egreso'
 export const campoTexto = `${campoBase} h-11 w-full`
 
+/** El signo o el texto acompañan siempre a este color. */
+export const colorSaldo = (centimos: number) =>
+  centimos < 0 ? 'text-egreso' : centimos > 0 ? 'text-ingreso' : ''
+
 export const pagina = 'mx-auto max-w-5xl px-4 py-8 sm:px-6'

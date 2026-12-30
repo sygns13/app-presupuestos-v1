@@ -1,6 +1,7 @@
 import { ErrorApi } from '../../api/cliente'
 import type { components } from '../../api/schema'
 import { abrirHoja, cerrarHoja, faltaNombre, firmar, type Hoja } from '../../dominio/hoja'
+import { mesesDelPeriodo, type Mes } from '../../dominio/periodo'
 
 type Planilla = components['schemas']['Planilla']
 type PlanillaContenido = components['schemas']['PlanillaContenido']
@@ -15,7 +16,8 @@ export type Estado =
   | { tipo: 'conflicto' }
   | { tipo: 'rechazado'; mensaje: string }
 
-export type Foto = { hoja: Hoja; estado: Estado; avisos: string[] }
+/** `meses`: el periodo. No se edita con la hoja; su lista solo cambia si cambia el periodo. */
+export type Foto = { hoja: Hoja; meses: Mes[]; estado: Estado; avisos: string[] }
 
 export type Conexion = {
   guardar: (contenido: PlanillaContenido) => Promise<Planilla>
@@ -53,7 +55,12 @@ export class AlmacenHoja {
   ) {
     this.version = planilla.version
     this.confirmada = firmar(planilla)
-    this.foto = { hoja: abrirHoja(planilla), estado: { tipo: 'guardado' }, avisos: [] }
+    this.foto = {
+      hoja: abrirHoja(planilla),
+      meses: mesesDelPeriodo(planilla.mes_inicio, planilla.num_meses),
+      estado: { tipo: 'guardado' },
+      avisos: [],
+    }
   }
 
   suscribir = (oyente: () => void) => {
@@ -104,6 +111,16 @@ export class AlmacenHoja {
   /** Descarta lo propio y toma la última versión del servidor. */
   recargar = async () => this.adoptar(await this.conexion.leer())
 
+  /**
+   * Hace un cambio que no es de contenido, como el periodo, y adopta lo que devuelve la API.
+   * Antes hay que guardar todo lo propio: ver `vaciar`.
+   */
+  aplicar = async (accion: (version: number) => Promise<Planilla>) => {
+    const planilla = await accion(this.version)
+    this.adoptar(planilla)
+    this.conexion.alGuardar?.(planilla)
+  }
+
   private adoptar(planilla: Planilla) {
     clearTimeout(this.temporizador)
     this.temporizador = undefined
@@ -111,7 +128,13 @@ export class AlmacenHoja {
     this.confirmada = firmar(planilla)
     this.inciertas = []
     this.fallos = 0
-    this.emitir({ hoja: abrirHoja(planilla), estado: { tipo: 'guardado' } })
+    const meses = mesesDelPeriodo(planilla.mes_inicio, planilla.num_meses)
+    const igual = meses.join() === this.foto.meses.join()
+    this.emitir({
+      hoja: abrirHoja(planilla),
+      meses: igual ? this.foto.meses : meses,
+      estado: { tipo: 'guardado' },
+    })
   }
 
   private emitir(cambios: Partial<Omit<Foto, 'avisos'>>) {

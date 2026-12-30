@@ -54,38 +54,46 @@ export function Celda({ almacen, concepto, mes, alEnfocar, alAbrirDetalle }: Pro
       ? `${lineas.length} líneas`
       : formatearFecha(lineas[0]?.fecha ?? fechaPorDefecto(mes))
 
+  // La nota solo ocupa sitio si hay algo que avisar o al editar: el primer clic siempre edita.
+  const conNota = varias || Boolean(error)
+
   return (
-    <td className="border-borde group focus-within:outline-primario border-t border-l p-0 nth-2:border-l-0 focus-within:outline-2 focus-within:-outline-offset-2">
-      <input
-        {...entrada}
-        data-col={mes}
-        readOnly={varias}
-        aria-label={etiqueta}
-        aria-describedby={idNota}
-        onFocus={(e) => {
-          linea.current = null
-          alEnfocar(mes)
-          entrada.onFocus(e)
-        }}
-        onKeyDown={alPulsar}
-        onClick={varias ? abrir : undefined}
-        className="aria-invalid:text-egreso block h-8 w-full bg-transparent px-2.5 pt-2 text-right tabular-nums outline-none read-only:cursor-pointer"
-      />
-      {/* Alternativa con ratón a Alt+↓; el teclado no se detiene aquí. */}
-      <button
-        type="button"
-        id={idNota}
-        tabIndex={-1}
-        onClick={abrir}
-        title="Ver detalle (Alt + ↓)"
-        className={`block h-5 w-full px-2.5 pb-1 text-right text-xs tabular-nums hover:underline ${
-          error
-            ? 'text-egreso'
-            : `text-texto-suave ${varias ? '' : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'}`
-        }`}
-      >
-        {nota}
-      </button>
+    <td className="border-borde group focus-within:outline-primario hover:bg-fondo border-t border-l p-0 nth-2:border-l-0 focus-within:outline-2 focus-within:-outline-offset-2">
+      <div className="flex h-12 flex-col">
+        <input
+          {...entrada}
+          data-col={mes}
+          readOnly={varias}
+          aria-label={etiqueta}
+          aria-describedby={idNota}
+          onFocus={(e) => {
+            linea.current = null
+            alEnfocar(mes)
+            entrada.onFocus(e)
+          }}
+          onKeyDown={alPulsar}
+          onClick={varias ? abrir : undefined}
+          className={`aria-invalid:text-egreso min-h-0 w-full flex-1 scroll-mb-7 bg-transparent px-2.5 text-right tabular-nums outline-none read-only:cursor-pointer ${
+            conNota ? 'pt-1' : 'group-focus-within:pt-1'
+          }`}
+        />
+        {/* Alternativa con ratón a Alt+↓; el teclado no se detiene aquí. */}
+        <button
+          type="button"
+          id={idNota}
+          tabIndex={-1}
+          // Aparece bajo el puntero al enfocar: un doble clic en la celda no debe abrirlo ni
+          // quitarle el foco.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => e.detail < 2 && abrir()}
+          title="Ver detalle (Alt + ↓)"
+          className={`h-6 w-full px-2.5 pb-1 text-right text-xs tabular-nums hover:underline ${
+            error ? 'text-egreso' : 'text-texto-suave'
+          } ${conNota ? '' : 'hidden group-focus-within:block'}`}
+        >
+          {nota}
+        </button>
+      </div>
     </td>
   )
 }

@@ -4,24 +4,32 @@ import {
   insertarConcepto,
   quitarConcepto,
   reemplazarMeses,
-  type Concepto,
 } from '../../dominio/hoja'
+import { calcularBalance } from '../../dominio/balance'
 import { mesDe } from '../../dominio/fecha'
-import { describirPeriodo, mesLargo, mesesDelPeriodo, type Mes } from '../../dominio/periodo'
+import { mesLargo, type Mes } from '../../dominio/periodo'
 import type { Planilla } from '../planillas/api'
 import type { AlmacenHoja } from './almacen'
 import { AvisoDeshacer } from './AvisoDeshacer'
 import { CabeceraHoja } from './CabeceraHoja'
+import { CambiarPeriodo } from './CambiarPeriodo'
 import { DetalleCelda } from './DetalleCelda'
-import { TablaConceptos, type AccionesFila } from './TablaConceptos'
+import { TablaHoja, type AccionesFila } from './TablaHoja'
 
-type Aviso = { id: number; texto: string; deshacer: () => void }
+/** `meses`: el periodo al avisar. Si cambia, deshacer podría traer importes de fuera. */
+type Aviso = { id: number; texto: string; deshacer: () => void; meses: Mes[] }
 
-/** `planilla` aporta lo que no se edita aquí: periodo y moneda. */
-export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Planilla }) {
+type Props = { almacen: AlmacenHoja; planilla: Pick<Planilla, 'id' | 'moneda'> }
+
+export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
   const foto = useSyncExternalStore(almacen.suscribir, almacen.leer)
-  const { mes_inicio, num_meses, moneda } = planilla
-  const meses = useMemo(() => mesesDelPeriodo(mes_inicio, num_meses), [mes_inicio, num_meses])
+  const { meses } = foto
+  const { conceptos, saldoInicial } = foto.hoja
+  const balance = useMemo(
+    () => calcularBalance({ conceptos, saldoInicial }, meses),
+    [conceptos, saldoInicial, meses],
+  )
+  const [cambiaPeriodo, setCambiaPeriodo] = useState(false)
   const [abierta, setAbierta] = useState<{ conceptoId: string; mes: Mes } | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const cerrarAviso = useCallback(() => setAviso(null), [])
@@ -29,7 +37,7 @@ export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Pl
 
   const acciones = useMemo<AccionesFila>(() => {
     const avisar = (texto: string, deshacer: () => void) =>
-      setAviso((previo) => ({ id: (previo?.id ?? 0) + 1, texto, deshacer }))
+      setAviso((previo) => ({ id: (previo?.id ?? 0) + 1, texto, deshacer, meses }))
     return {
       abrirDetalle: (conceptoId, mes) => setAbierta({ conceptoId, mes }),
       copiar: (concepto, mes) => {
@@ -52,7 +60,6 @@ export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Pl
     }
   }, [almacen, meses])
 
-  const { conceptos } = foto.hoja
   const enDetalle = abierta && conceptos.find((c) => c.id === abierta.conceptoId)
 
   return (
@@ -60,8 +67,9 @@ export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Pl
       <CabeceraHoja
         almacen={almacen}
         foto={foto}
-        periodo={describirPeriodo(mes_inicio, num_meses)}
+        balance={balance}
         moneda={moneda}
+        alCambiarPeriodo={() => setCambiaPeriodo(true)}
       />
       {/* Altura reservada: si el aviso moviera la tabla, el clic que lo provoca fallaría. */}
       <div className="my-2 min-h-10 sm:min-h-5">
@@ -70,16 +78,13 @@ export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Pl
           {foto.avisos.length > 1 && ` (y ${foto.avisos.length - 1} más)`}
         </p>
       </div>
-      <div className="space-y-6">
-        <TablaConceptos
-          almacen={almacen}
-          tipo="INGRESO"
-          conceptos={conceptos}
-          meses={meses}
-          acciones={acciones}
-        />
-        <Egresos conceptos={conceptos.filter((c) => c.tipo === 'EGRESO')} />
-      </div>
+      <TablaHoja
+        almacen={almacen}
+        conceptos={conceptos}
+        meses={meses}
+        balance={balance}
+        acciones={acciones}
+      />
       {abierta && enDetalle && (
         <DetalleCelda
           key={`${abierta.conceptoId}/${abierta.mes}`}
@@ -95,7 +100,14 @@ export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Pl
           alCerrar={cerrarDetalle}
         />
       )}
-      {aviso && (
+      {cambiaPeriodo && (
+        <CambiarPeriodo
+          almacen={almacen}
+          planillaId={id}
+          alCerrar={() => setCambiaPeriodo(false)}
+        />
+      )}
+      {aviso?.meses === meses && (
         <AvisoDeshacer
           key={aviso.id}
           texto={aviso.texto}
@@ -104,27 +116,5 @@ export function Hoja({ almacen, planilla }: { almacen: AlmacenHoja; planilla: Pl
         />
       )}
     </>
-  )
-}
-
-/** Solo lectura hasta S4. */
-function Egresos({ conceptos }: { conceptos: Concepto[] }) {
-  return (
-    <section
-      aria-labelledby="egresos"
-      className="rounded-tarjeta border-borde bg-superficie border px-4 py-3"
-    >
-      <h2 id="egresos" className="font-semibold">
-        Egresos
-      </h2>
-      <p className="text-texto-suave mt-1 text-sm">Pronto podrás anotarlos aquí.</p>
-      <ul className="mt-3 flex flex-wrap gap-2 text-sm">
-        {conceptos.map((c) => (
-          <li key={c.id} className="bg-fondo rounded-md px-2.5 py-1 wrap-anywhere">
-            {c.nombre}
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }

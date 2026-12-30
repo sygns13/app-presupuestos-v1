@@ -114,7 +114,7 @@ Totales y balances **no se guardan**: se calculan.
 - BD `numeric`, Python `Decimal`, JSON como texto (`"1200.50"`).
 - Frontend calcula en céntimos enteros. Nunca `float`.
 - Máximo por monto: 999 999 999.99.
-- `casos/balance.json` se ejecuta en pytest y Vitest: ambos cálculos deben coincidir.
+- `casos/balance.json` se ejecuta en Vitest (hoja completa) y en pytest (totales de la lista, en SQL): deben coincidir.
 
 ## API
 

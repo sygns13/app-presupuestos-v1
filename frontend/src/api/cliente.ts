@@ -8,6 +8,8 @@ export class ErrorApi extends Error {
     readonly codigo: string,
     mensaje: string,
     readonly campos: Record<string, string> = {},
+    /** Meses afectados, en MONTOS_FUERA_DE_PERIODO. */
+    readonly meses: string[] = [],
   ) {
     super(mensaje)
   }
@@ -28,6 +30,7 @@ export async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T>
       cuerpo?.codigo ?? 'ERROR_SERVIDOR',
       cuerpo?.mensaje ?? 'El servidor no responde.',
       cuerpo?.campos ?? {},
+      cuerpo?.meses ?? [],
     )
   }
   return (r.status === 204 ? undefined : await r.json()) as T

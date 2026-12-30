@@ -1,26 +1,53 @@
 import { useRef, useState } from 'react'
 import { campoBase, campoTexto } from '../../componentes/estilos'
+import { Volver } from '../../componentes/Volver'
+import type { Balance } from '../../dominio/balance'
 import { MONEDAS, type Moneda } from '../../dominio/importe'
+import { describirPeriodo } from '../../dominio/periodo'
 import type { AlmacenHoja, Foto } from './almacen'
 import { EstadoGuardado } from './EstadoGuardado'
+import { Resumen } from './Resumen'
 import { useImporte } from './useImporte'
 
-type Props = { almacen: AlmacenHoja; foto: Foto; periodo: string; moneda: Moneda }
+type Props = {
+  almacen: AlmacenHoja
+  foto: Foto
+  balance: Balance
+  moneda: Moneda
+  alCambiarPeriodo: () => void
+}
 
-export function CabeceraHoja({ almacen, foto, periodo, moneda }: Props) {
+const botonLapiz = 'hover:bg-borde/50 text-texto-suave size-9 shrink-0 rounded-lg'
+
+export function CabeceraHoja({ almacen, foto, balance, moneda, alCambiarPeriodo }: Props) {
+  const { hoja, meses } = foto
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <Titulo almacen={almacen} nombre={foto.hoja.nombre} />
-        <div className="pt-2">
-          <EstadoGuardado almacen={almacen} foto={foto} />
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <Volver />
+        <EstadoGuardado almacen={almacen} foto={foto} />
+      </div>
+      <div className="mt-3 flex flex-col gap-x-8 gap-y-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0 space-y-2">
+          <Titulo almacen={almacen} nombre={hoja.nombre} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex items-center gap-1">
+              <p className="text-texto-suave">{describirPeriodo(meses[0]!, meses.length)}</p>
+              <button
+                type="button"
+                onClick={alCambiarPeriodo}
+                aria-label="Cambiar periodo"
+                className={botonLapiz}
+              >
+                ✎
+              </button>
+            </div>
+            <SaldoInicial almacen={almacen} centimos={hoja.saldoInicial} moneda={moneda} />
+          </div>
         </div>
+        <Resumen balance={balance} saldoInicial={hoja.saldoInicial} moneda={moneda} />
       </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <p className="text-texto-suave">{periodo}</p>
-        <SaldoInicial almacen={almacen} centimos={foto.hoja.saldoInicial} moneda={moneda} />
-      </div>
-    </div>
+    </>
   )
 }
 
@@ -43,7 +70,7 @@ function Titulo({ almacen, nombre }: { almacen: AlmacenHoja; nombre: string }) {
           type="button"
           onClick={() => setTexto(nombre)}
           aria-label="Cambiar nombre de la planilla"
-          className="hover:bg-borde/50 text-texto-suave size-9 shrink-0 rounded-lg"
+          className={botonLapiz}
         >
           ✎
         </button>

@@ -7,7 +7,13 @@ from app.config import Ajustes
 from app.db import Db
 from app.errores import ErrorRespuesta
 from app.planillas import servicio
-from app.planillas.esquemas import Planilla, PlanillaContenido, PlanillaNueva, PlanillaResumen
+from app.planillas.esquemas import (
+    Periodo,
+    Planilla,
+    PlanillaContenido,
+    PlanillaNueva,
+    PlanillaResumen,
+)
 
 rutas = APIRouter(prefix="/planillas", tags=["planillas"])
 una = APIRouter(prefix="/{planilla_id}", responses={404: {"model": ErrorRespuesta}})
@@ -33,6 +39,13 @@ def guardar(
     planilla_id: UUID, datos: PlanillaContenido, usuario: Actual, db: Db, ahora: Ahora
 ) -> Planilla:
     return servicio.guardar(db, usuario.id, planilla_id, datos, ahora)
+
+
+@una.put("/periodo", responses={409: {"model": ErrorRespuesta}})
+def cambiar_periodo(
+    planilla_id: UUID, datos: Periodo, usuario: Actual, db: Db, ahora: Ahora
+) -> Planilla:
+    return servicio.cambiar_periodo(db, usuario.id, planilla_id, datos, ahora)
 
 
 @una.post("/duplicar", status_code=201)

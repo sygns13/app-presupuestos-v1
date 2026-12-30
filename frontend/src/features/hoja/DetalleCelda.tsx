@@ -7,6 +7,7 @@ import { nuevoId } from '../../dominio/id'
 import { formatearDinero, formatearImporte, leerImporte, type Moneda } from '../../dominio/importe'
 import { mesLargo, type Mes } from '../../dominio/periodo'
 import type { AlmacenHoja } from './almacen'
+import { useCongelar } from './useAlmacen'
 
 /** Textos en edición. `valida` es lo último correcto: es lo que se guarda. */
 type Fila = { id: string; fecha: string; detalle: string; importe: string; valida: Linea | null }
@@ -64,12 +65,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
   const cuerpo = useRef<HTMLDivElement>(null)
   const porEnfocar = useRef<string | null>(null)
 
-  useEffect(() => {
-    almacen.congelada = true
-    return () => {
-      almacen.congelada = false
-    }
-  }, [almacen])
+  useCongelar(almacen)
 
   useEffect(() => {
     if (!porEnfocar.current) return

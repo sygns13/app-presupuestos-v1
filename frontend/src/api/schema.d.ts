@@ -105,6 +105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/planillas/{planilla_id}/periodo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cambiar Periodo */
+        put: operations["cambiar_periodo_api_planillas__planilla_id__periodo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/planillas/{planilla_id}/duplicar": {
         parameters: {
             query?: never;
@@ -160,6 +177,8 @@ export interface components {
             campos?: {
                 [key: string]: string;
             } | null;
+            /** Meses */
+            meses?: string[] | null;
         };
         /** Monto */
         Monto: {
@@ -181,6 +200,23 @@ export interface components {
             importe: string;
             /** Detalle */
             detalle?: string | null;
+        };
+        /** Periodo */
+        Periodo: {
+            /** Version */
+            version: number;
+            /**
+             * Mes Inicio
+             * @example 2027-01
+             */
+            mes_inicio: string;
+            /** Num Meses */
+            num_meses: number;
+            /**
+             * Eliminar Fuera
+             * @default false
+             */
+            eliminar_fuera: boolean;
         };
         /** Planilla */
         Planilla: {
@@ -706,6 +742,68 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+        };
+    };
+    cambiar_periodo_api_planillas__planilla_id__periodo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planilla_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Periodo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Planilla"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

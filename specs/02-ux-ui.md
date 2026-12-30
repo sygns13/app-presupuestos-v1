@@ -6,14 +6,14 @@
 2. **El balance siempre a la vista**, actualizado al escribir.
 3. **Guardado automático y visible.** El usuario siempre sabe si está guardado.
 4. **Errores reversibles.** Deshacer antes que pedir confirmación, salvo eliminar una planilla.
-5. **Lenguaje cotidiano.** "Te sobran S/. 1,550.00", no "superávit".
+5. **Lenguaje cotidiano.** "Te queda S/. 1,550.00", no "superávit".
 
 ## Pantallas
 
 | Ruta | Pantalla | Contenido |
 |---|---|---|
 | `/login` | Acceso | Usuario, contraseña con mostrar/ocultar, botón Entrar |
-| `/` | Mis planillas | Tarjetas: nombre, periodo, ingresos, egresos, balance. Botón Nueva planilla. Menú: renombrar, duplicar, imprimir, eliminar |
+| `/` | Mis planillas | Tarjetas: nombre, periodo, saldo inicial si lo hay, ingresos, egresos, te queda / te falta. Botón Nueva planilla. Menú: renombrar, duplicar, imprimir, eliminar |
 | `/planillas/:id` | Hoja | Cabecera, resumen, tabla |
 | `/planillas/:id/imprimir` | Vista de impresión | Hoja limpia y botón Imprimir |
 
@@ -25,12 +25,14 @@
 │ S/. 9,500.00   │ │ S/. 7,250.00   │ │ S/. 2,250.00   │
 └────────────────┘ └────────────────┘ └────────────────┘
 Concepto          Ene        Feb        Mar        Total
-▼ INGRESOS
+INGRESOS
   Sueldo       3,000.00   3,000.00   3,000.00   9,000.00  ⋮
   + Agregar ingreso
-▼ EGRESOS
+Total ingresos 3,000.00   3,500.00   3,000.00   9,500.00
+EGRESOS
   Alquiler     1,200.00   1,200.00   1,200.00   3,600.00  ⋮
   + Agregar egreso
+Total egresos  2,000.00   1,950.00   3,300.00   7,250.00
 Balance        1,000.00   1,550.00    −300.00   2,250.00
 Acumulado      1,000.00   2,550.00   2,250.00   2,250.00
 ```
@@ -47,7 +49,7 @@ La celda es el consolidado: suma todas las líneas del concepto en el mes. Cada 
 | Con una línea | Cambia ese importe |
 | Con varias líneas | No se escribe directo: abre el detalle |
 
-Al enfocar la celda se ve su fecha ("05/01/2027") o cuántas líneas tiene ("3 líneas").
+Un clic en la celda siempre edita, salvo con varias líneas, que abre el detalle. Al enfocarla se ve su fecha ("05/01/2027"); "3 líneas" se ve siempre.
 
 **Detalle** (Alt+↓, o clic en la fecha): una fila por línea, ordenadas por fecha y luego por orden de ingreso, con total del mes. Solo admite fechas de ese mes; la misma fecha puede repetirse.
 

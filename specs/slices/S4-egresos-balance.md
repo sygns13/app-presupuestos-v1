@@ -6,8 +6,8 @@
 
 ## Alcance
 
-- Sección EGRESOS con el mismo componente de S3.
-- Cálculo de balance en backend y frontend, con `casos/balance.json`.
+- Una sola tabla con las secciones Ingresos y Egresos, mismo comportamiento que en S3. Enter crea filas dentro de su sección; las flechas pasan de una a otra.
+- Cálculo con `casos/balance.json`: por mes en la hoja (frontend) y totales de la lista (SQL).
 - Filas Balance del mes y Acumulado, fijas al pie.
 - Tarjetas de resumen: Ingresos, Egresos, Te queda / Te falta.
 - Totales reales en las tarjetas de Mis planillas.
@@ -24,21 +24,24 @@ total balance = Σ balance[m]
 te queda      = acumulado[último mes]
 ```
 
-El saldo inicial entra en Acumulado y en "Te queda", no en Balance. Con saldo inicial ≠ 0 se muestra debajo de la tarjeta: "Incluye saldo inicial de S/. X".
+El saldo inicial entra en Acumulado y en "Te queda", no en Balance. Con saldo inicial ≠ 0, la tarjeta dice "Incluye saldo inicial de S/. X"; si es 0, "Ingresos menos egresos".
+
+"Te falta" va con el importe sin signo: el texto ya lo dice. Balance y Acumulado llevan signo.
 
 ## Cambiar el periodo
 
 - Nueva ruta `PUT /planillas/{id}/periodo` con `version`, `mes_inicio`, `num_meses`. Respuestas 200, 404, 409, 422.
 - Los importes conservan su fecha.
 - Si quedan importes fuera del nuevo periodo → 422 `MONTOS_FUERA_DE_PERIODO` con los meses afectados. La UI los muestra y pide confirmar; entonces reenvía con `eliminar_fuera: true`.
-- Espera a que no haya guardados pendientes.
+- Antes guarda lo pendiente; si no se puede, no cambia el periodo.
+- Si la planilla cambió en otra pestaña (409), carga la última versión y pide repetir. Nunca elimina importes que no se mostraron.
 - Se añade a la matriz de aislamiento.
 
 ## Criterios de aceptación
 
 | ID | Criterio | Test |
 |---|---|---|
-| S4-CA1 | Todos los casos de `balance.json` dan lo mismo en Python y TypeScript | Unidad back + front |
+| S4-CA1 | Todos los casos de `balance.json` dan lo esperado en la hoja y en los totales de la lista | Unidad front + integración |
 | S4-CA2 | El ejemplo de 00-producto cargado en la UI muestra exactamente esos totales | E2E |
 | S4-CA3 | Editar un egreso actualiza balance, acumulado y resumen sin recargar | E2E |
 | S4-CA4 | Balance negativo se ve con signo y color, y la tarjeta dice "Te falta" | Unidad front |
@@ -46,6 +49,7 @@ El saldo inicial entra en Acumulado y en "Te queda", no en Balance. Con saldo in
 | S4-CA6 | Ampliar el periodo conserva los importes | Integración |
 | S4-CA7 | Recortar con importes fuera avisa; cancelar no cambia nada y confirmar elimina solo esos | Integración + E2E |
 | S4-CA8 | Hoja de 200 conceptos y 5000 montos: escribir en una celda actualiza la pantalla en < 100 ms | E2E, medición |
+| S4-CA9 | Lo enfocado con el teclado no queda tapado por cabecera, concepto ni balance | E2E |
 
 ## Demo
 

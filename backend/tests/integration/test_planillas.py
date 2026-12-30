@@ -1,7 +1,10 @@
+import json
 import re
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -210,6 +213,12 @@ AISLAMIENTO: dict[tuple[str, str], Callable[[Json], Json | None]] = {
     ("put", "/api/planillas/{planilla_id}"): lambda p: contenido(p, nombre="Robada"),
     ("delete", "/api/planillas/{planilla_id}"): lambda _: None,
     ("post", "/api/planillas/{planilla_id}/duplicar"): lambda _: None,
+    ("put", "/api/planillas/{planilla_id}/periodo"): lambda p: {
+        "version": p["version"],
+        "mes_inicio": "2027-06",
+        "num_meses": 1,
+        "eliminar_fuera": True,
+    },
 }
 
 
@@ -374,3 +383,71 @@ def test_s3_planilla_al_limite_se_guarda_rapido(a: TestClient) -> None:
     guardar(a, p, conceptos=conceptos)
     assert time.perf_counter() - inicio < 3
     assert a.get("/api/planillas").json()[0]["total_egresos"] == "4999999999950.00"
+
+
+# --- S4
+
+CASOS = json.loads((Path(__file__).parents[3] / "casos/balance.json").read_text("utf8"))
+
+
+@pytest.mark.parametrize("caso", CASOS, ids=[c["nombre"] for c in CASOS])
+def test_s4_ca1_totales_de_la_lista(a: TestClient, caso: Json) -> None:
+    campos = ("mes_inicio", "num_meses", "saldo_inicial")
+    p = crear(a, **{k: caso[k] for k in campos})
+    conceptos = [
+        concepto(c["tipo"], "x", *(monto(m["fecha"], m["importe"]) for m in c["montos"]))
+        for _ in range(caso.get("repetir_conceptos", 1))
+        for c in caso["conceptos"]
+    ]
+    guardar(a, p, conceptos=conceptos)
+    [resumen] = a.get("/api/planillas").json()
+    esperado = caso["esperado"]
+    for campo in ("total_ingresos", "total_egresos"):
+        assert resumen[campo] == esperado[campo]
+    te_queda = (
+        Decimal(resumen["saldo_inicial"])
+        + Decimal(resumen["total_ingresos"])
+        - Decimal(resumen["total_egresos"])
+    )
+    assert te_queda == Decimal(esperado["te_queda"])
+
+
+def periodo(c: TestClient, p: Json, mes: str, num: int, **extra: Any) -> Any:
+    datos = {"version": p["version"], "mes_inicio": mes, "num_meses": num} | extra
+    return c.put(f"/api/planillas/{p['id']}/periodo", json=datos)
+
+
+def test_s4_ca6_ampliar_conserva_los_importes(a: TestClient) -> None:
+    p = con_datos(a)
+    r = periodo(a, p, "2026-12", 12)
+    assert r.status_code == 200
+    ampliada = r.json()
+    assert (ampliada["mes_inicio"], ampliada["num_meses"]) == ("2026-12", 12)
+    assert ampliada["version"] == p["version"] + 1
+    assert ampliada["conceptos"] == p["conceptos"]
+    assert leer(a, p) == ampliada
+
+
+def test_s4_ca7_recortar_avisa_y_solo_borra_al_confirmar(a: TestClient) -> None:
+    fechas = ("2027-01-31", "2027-02-01", "2027-02-28", "2027-03-01")
+    p = guardar(
+        a, crear(a), conceptos=[concepto("EGRESO", "x", *(monto(f, "1.00") for f in fechas))]
+    )
+    otra = con_datos(a, nombre="Otra")
+    r = periodo(a, p, "2027-02", 1)
+    assert (r.status_code, r.json()["codigo"]) == (422, "MONTOS_FUERA_DE_PERIODO")
+    assert r.json()["meses"] == ["2027-01", "2027-03"]
+    assert leer(a, p) == p
+
+    r = periodo(a, p, "2027-02", 1, eliminar_fuera=True)
+    assert r.status_code == 200
+    assert [m["fecha"] for m in r.json()["conceptos"][0]["montos"]] == ["2027-02-01", "2027-02-28"]
+    assert leer(a, otra) == otra
+
+
+def test_s4_periodo_controla_version_y_datos(a: TestClient) -> None:
+    p = crear(a)
+    assert periodo(a, p | {"version": 9}, "2027-01", 2).status_code == 409
+    for mes, num in (("2027-13", 2), ("2027-01", 0), ("2027-01", 13)):
+        assert periodo(a, p, mes, num).status_code == 422
+    assert leer(a, p) == p

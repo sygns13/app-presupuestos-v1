@@ -35,6 +35,9 @@ export async function refrescarLista(cliente: QueryClient) {
   await cliente.invalidateQueries({ queryKey })
 }
 
+export const cambiarPeriodo = (id: string, datos: Esquemas['Periodo']) =>
+  enviar<Planilla>('PUT', `/planillas/${id}/periodo`, datos)
+
 function useCambio<D, R>(accion: (datos: D) => Promise<R>, alTerminar?: (r: R, d: D) => void) {
   const cliente = useQueryClient()
   return useMutation({

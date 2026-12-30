@@ -78,13 +78,21 @@ const error = (estado: number, mensaje: string) =>
 const escribir = (etiqueta: string, value: string) =>
   fireEvent.change(screen.getByLabelText(etiqueta), { target: { value } })
 
-test('la tarjeta muestra periodo, totales y balance negativo con signo', async () => {
+test('la tarjeta muestra periodo, totales y lo que falta', async () => {
   abrir('/', () => Response.json([resumen]))
   const tarjeta = (await screen.findByRole('heading', { name: 'Casa' })).closest('li')!
   expect(tarjeta).toHaveTextContent('nov 2026 – feb 2027')
   expect(tarjeta).toHaveTextContent('IngresosS/. 1,000.00')
   expect(tarjeta).toHaveTextContent('EgresosS/. 1,200.50')
-  expect(tarjeta).toHaveTextContent('Balance−S/. 200.50')
+  expect(tarjeta).toHaveTextContent('Te faltaS/. 200.50')
+  expect(tarjeta).not.toHaveTextContent('Saldo inicial')
+})
+
+test('la tarjeta suma el saldo inicial a lo que queda', async () => {
+  abrir('/', () => Response.json([{ ...resumen, saldo_inicial: '300.00' }]))
+  const tarjeta = (await screen.findByRole('heading', { name: 'Casa' })).closest('li')!
+  expect(tarjeta).toHaveTextContent('Saldo inicialS/. 300.00')
+  expect(tarjeta).toHaveTextContent('Te quedaS/. 99.50')
 })
 
 test('S2-CA3: el formulario señala nombre, año y saldo incorrectos sin llamar a la API', async () => {
@@ -115,7 +123,7 @@ test('crear envía los datos en el formato de la API y abre la planilla', async 
   expect(await screen.findByText('Periodo: nov 2026 – feb 2027')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Crear planilla' }))
 
-  expect(await screen.findByText('Luz')).toBeInTheDocument()
+  expect(await screen.findByDisplayValue('Luz')).toBeInTheDocument()
   expect(peticiones.find((p) => p.metodo === 'POST')?.cuerpo).toEqual({
     nombre: 'Viaje al sur',
     mes_inicio: '2026-11',

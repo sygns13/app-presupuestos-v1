@@ -1,7 +1,8 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { ErrorApi } from '../../api/cliente'
 import { NoEncontrada } from '../../app/NoEncontrada'
 import { Cargando, ErrorCarga, Esqueleto } from '../../componentes/Avisos'
+import { Volver } from '../../componentes/Volver'
 import { Hoja } from '../hoja/Hoja'
 import { useAlmacen } from '../hoja/useAlmacen'
 
@@ -18,21 +19,27 @@ function Contenido({ id }: { id: string }) {
     return <NoEncontrada titulo="No encontramos esta planilla" />
   return (
     <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6">
-      <Link to="/" className="text-primario text-sm font-medium hover:underline">
-        ← Mis planillas
-      </Link>
-      <div className="mt-3">
-        {almacen && planilla ? (
-          <Hoja almacen={almacen} planilla={planilla} />
-        ) : error ? (
-          <ErrorCarga titulo="No se pudo abrir la planilla" error={error} alReintentar={reintentar} />
-        ) : (
-          <Cargando>
-            <Esqueleto className="h-8 w-64" />
-            <Esqueleto className="mt-6 h-72" />
-          </Cargando>
-        )}
-      </div>
+      {almacen && planilla ? (
+        <Hoja almacen={almacen} planilla={planilla} />
+      ) : (
+        <>
+          <Volver />
+          <div className="mt-3">
+            {error ? (
+              <ErrorCarga
+                titulo="No se pudo abrir la planilla"
+                error={error}
+                alReintentar={reintentar}
+              />
+            ) : (
+              <Cargando>
+                <Esqueleto className="h-8 w-64" />
+                <Esqueleto className="mt-6 h-72" />
+              </Cargando>
+            )}
+          </div>
+        </>
+      )}
     </main>
   )
 }

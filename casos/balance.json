@@ -1,0 +1,553 @@
+[
+ {
+  "nombre": "ejemplo de 00-producto",
+  "mes_inicio": "2027-01",
+  "num_meses": 3,
+  "saldo_inicial": "0.00",
+  "conceptos": [
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-31",
+      "importe": "3000.00"
+     },
+     {
+      "fecha": "2027-02-28",
+      "importe": "3000.00"
+     },
+     {
+      "fecha": "2027-03-31",
+      "importe": "3000.00"
+     }
+    ]
+   },
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2027-02-10",
+      "importe": "500.00"
+     }
+    ]
+   },
+   {
+    "tipo": "EGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-05",
+      "importe": "1200.00"
+     },
+     {
+      "fecha": "2027-02-05",
+      "importe": "1200.00"
+     },
+     {
+      "fecha": "2027-03-05",
+      "importe": "1200.00"
+     }
+    ]
+   },
+   {
+    "tipo": "EGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-10",
+      "importe": "800.00"
+     },
+     {
+      "fecha": "2027-02-10",
+      "importe": "750.00"
+     },
+     {
+      "fecha": "2027-03-10",
+      "importe": "2100.00"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "3000.00",
+    "3500.00",
+    "3000.00"
+   ],
+   "egresos": [
+    "2000.00",
+    "1950.00",
+    "3300.00"
+   ],
+   "balance": [
+    "1000.00",
+    "1550.00",
+    "-300.00"
+   ],
+   "acumulado": [
+    "1000.00",
+    "2550.00",
+    "2250.00"
+   ],
+   "total_ingresos": "9500.00",
+   "total_egresos": "7250.00",
+   "total_balance": "2250.00",
+   "te_queda": "2250.00"
+  }
+ },
+ {
+  "nombre": "planilla vacía",
+  "mes_inicio": "2027-01",
+  "num_meses": 2,
+  "saldo_inicial": "0.00",
+  "conceptos": [],
+  "esperado": {
+   "ingresos": [
+    "0.00",
+    "0.00"
+   ],
+   "egresos": [
+    "0.00",
+    "0.00"
+   ],
+   "balance": [
+    "0.00",
+    "0.00"
+   ],
+   "acumulado": [
+    "0.00",
+    "0.00"
+   ],
+   "total_ingresos": "0.00",
+   "total_egresos": "0.00",
+   "total_balance": "0.00",
+   "te_queda": "0.00"
+  }
+ },
+ {
+  "nombre": "solo egresos",
+  "mes_inicio": "2027-01",
+  "num_meses": 2,
+  "saldo_inicial": "0.00",
+  "conceptos": [
+   {
+    "tipo": "EGRESO",
+    "montos": [
+     {
+      "fecha": "2027-02-01",
+      "importe": "50.25"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "0.00",
+    "0.00"
+   ],
+   "egresos": [
+    "0.00",
+    "50.25"
+   ],
+   "balance": [
+    "0.00",
+    "-50.25"
+   ],
+   "acumulado": [
+    "0.00",
+    "-50.25"
+   ],
+   "total_ingresos": "0.00",
+   "total_egresos": "50.25",
+   "total_balance": "-50.25",
+   "te_queda": "-50.25"
+  }
+ },
+ {
+  "nombre": "saldo inicial negativo",
+  "mes_inicio": "2027-01",
+  "num_meses": 2,
+  "saldo_inicial": "-100.50",
+  "conceptos": [
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-15",
+      "importe": "80.00"
+     },
+     {
+      "fecha": "2027-02-15",
+      "importe": "80.00"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "80.00",
+    "80.00"
+   ],
+   "egresos": [
+    "0.00",
+    "0.00"
+   ],
+   "balance": [
+    "80.00",
+    "80.00"
+   ],
+   "acumulado": [
+    "-20.50",
+    "59.50"
+   ],
+   "total_ingresos": "160.00",
+   "total_egresos": "0.00",
+   "total_balance": "160.00",
+   "te_queda": "59.50"
+  }
+ },
+ {
+  "nombre": "decimales exactos: 0.10 + 0.20",
+  "mes_inicio": "2027-01",
+  "num_meses": 1,
+  "saldo_inicial": "0.00",
+  "conceptos": [
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-01",
+      "importe": "0.10"
+     }
+    ]
+   },
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-01",
+      "importe": "0.20"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "0.30"
+   ],
+   "egresos": [
+    "0.00"
+   ],
+   "balance": [
+    "0.30"
+   ],
+   "acumulado": [
+    "0.30"
+   ],
+   "total_ingresos": "0.30",
+   "total_egresos": "0.00",
+   "total_balance": "0.30",
+   "te_queda": "0.30"
+  }
+ },
+ {
+  "nombre": "máximos en 200 conceptos por 12 meses",
+  "mes_inicio": "2027-01",
+  "num_meses": 12,
+  "saldo_inicial": "999999999.99",
+  "repetir_conceptos": 200,
+  "conceptos": [
+   {
+    "tipo": "EGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-02-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-03-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-04-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-05-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-06-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-07-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-08-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-09-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-10-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-11-28",
+      "importe": "999999999.99"
+     },
+     {
+      "fecha": "2027-12-28",
+      "importe": "999999999.99"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00"
+   ],
+   "egresos": [
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00",
+    "199999999998.00"
+   ],
+   "balance": [
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00",
+    "-199999999998.00"
+   ],
+   "acumulado": [
+    "-198999999998.01",
+    "-398999999996.01",
+    "-598999999994.01",
+    "-798999999992.01",
+    "-998999999990.01",
+    "-1198999999988.01",
+    "-1398999999986.01",
+    "-1598999999984.01",
+    "-1798999999982.01",
+    "-1998999999980.01",
+    "-2198999999978.01",
+    "-2398999999976.01"
+   ],
+   "total_ingresos": "0.00",
+   "total_egresos": "2399999999976.00",
+   "total_balance": "-2399999999976.00",
+   "te_queda": "-2398999999976.01"
+  }
+ },
+ {
+  "nombre": "periodo que cruza el año",
+  "mes_inicio": "2026-11",
+  "num_meses": 4,
+  "saldo_inicial": "0.00",
+  "conceptos": [
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2026-11-01",
+      "importe": "1.00"
+     },
+     {
+      "fecha": "2026-12-31",
+      "importe": "2.00"
+     },
+     {
+      "fecha": "2027-01-01",
+      "importe": "4.00"
+     },
+     {
+      "fecha": "2027-02-28",
+      "importe": "8.00"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "1.00",
+    "2.00",
+    "4.00",
+    "8.00"
+   ],
+   "egresos": [
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00"
+   ],
+   "balance": [
+    "1.00",
+    "2.00",
+    "4.00",
+    "8.00"
+   ],
+   "acumulado": [
+    "1.00",
+    "3.00",
+    "7.00",
+    "15.00"
+   ],
+   "total_ingresos": "15.00",
+   "total_egresos": "0.00",
+   "total_balance": "15.00",
+   "te_queda": "15.00"
+  }
+ },
+ {
+  "nombre": "varias líneas el mismo día y en días distintos",
+  "mes_inicio": "2027-01",
+  "num_meses": 1,
+  "saldo_inicial": "0.00",
+  "conceptos": [
+   {
+    "tipo": "INGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-05",
+      "importe": "10.00"
+     },
+     {
+      "fecha": "2027-01-05",
+      "importe": "10.00"
+     },
+     {
+      "fecha": "2027-01-20",
+      "importe": "0.05"
+     }
+    ]
+   },
+   {
+    "tipo": "EGRESO",
+    "montos": [
+     {
+      "fecha": "2027-01-05",
+      "importe": "3.33"
+     },
+     {
+      "fecha": "2027-01-05",
+      "importe": "3.33"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "20.05"
+   ],
+   "egresos": [
+    "6.66"
+   ],
+   "balance": [
+    "13.39"
+   ],
+   "acumulado": [
+    "13.39"
+   ],
+   "total_ingresos": "20.05",
+   "total_egresos": "6.66",
+   "total_balance": "13.39",
+   "te_queda": "13.39"
+  }
+ },
+ {
+  "nombre": "primer y último día de mes, con 29/02/2028",
+  "mes_inicio": "2028-01",
+  "num_meses": 3,
+  "saldo_inicial": "0.00",
+  "conceptos": [
+   {
+    "tipo": "EGRESO",
+    "montos": [
+     {
+      "fecha": "2028-01-01",
+      "importe": "1.00"
+     },
+     {
+      "fecha": "2028-01-31",
+      "importe": "1.00"
+     },
+     {
+      "fecha": "2028-02-01",
+      "importe": "2.00"
+     },
+     {
+      "fecha": "2028-02-29",
+      "importe": "2.00"
+     },
+     {
+      "fecha": "2028-03-01",
+      "importe": "4.00"
+     },
+     {
+      "fecha": "2028-03-31",
+      "importe": "4.00"
+     }
+    ]
+   }
+  ],
+  "esperado": {
+   "ingresos": [
+    "0.00",
+    "0.00",
+    "0.00"
+   ],
+   "egresos": [
+    "2.00",
+    "4.00",
+    "8.00"
+   ],
+   "balance": [
+    "-2.00",
+    "-4.00",
+    "-8.00"
+   ],
+   "acumulado": [
+    "-2.00",
+    "-6.00",
+    "-14.00"
+   ],
+   "total_ingresos": "0.00",
+   "total_egresos": "14.00",
+   "total_balance": "-14.00",
+   "te_queda": "-14.00"
+  }
+ }
+]

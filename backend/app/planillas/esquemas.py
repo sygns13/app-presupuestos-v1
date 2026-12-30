@@ -67,6 +67,14 @@ class PlanillaNueva(BaseModel):
     saldo_inicial: ImporteConSigno
 
 
+class Periodo(BaseModel):
+    version: Annotated[int, Field(ge=1)]
+    mes_inicio: Mes
+    num_meses: Annotated[int, Field(ge=1, le=12)]
+    # Confirma que se pierden los importes que queden fuera.
+    eliminar_fuera: bool = False
+
+
 class PlanillaContenido(BaseModel):
     """Contenido completo: lo que no viene se elimina."""
 

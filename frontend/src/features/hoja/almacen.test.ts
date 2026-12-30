@@ -211,3 +211,24 @@ test('una celda inválida avisa y no impide guardar el resto', async () => {
   almacen.marcar('x', null)
   expect(almacen.pendiente).toBe(false)
 })
+
+test('S4: cambiar el periodo adopta la hoja, su versión y los meses nuevos', async () => {
+  const { almacen, guardar, actual } = servidor()
+  const { meses } = almacen.leer()
+  almacen.cambiar(poner(100))
+  expect(await almacen.vaciar()).toBe(true)
+  expect(almacen.leer().meses).toBe(meses)
+
+  await almacen.aplicar(async (version) => ({ ...actual(), version: version + 1, num_meses: 1 }))
+  expect(almacen.leer().meses).toEqual(['2027-01'])
+  almacen.cambiar(poner(200))
+  await vi.advanceTimersByTimeAsync(800)
+  expect(guardar.mock.lastCall![0].version).toBe(3)
+})
+
+test('S4: si cambiar el periodo falla, la hoja queda igual', async () => {
+  const { almacen } = servidor()
+  const antes = almacen.leer()
+  await expect(almacen.aplicar(() => Promise.reject(sinRed()))).rejects.toThrow()
+  expect(almacen.leer()).toBe(antes)
+})

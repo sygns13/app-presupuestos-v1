@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Planilla } from '../planillas/api'
 import { AlmacenHoja } from './almacen'
@@ -49,7 +50,7 @@ const planilla: Planilla = {
 function abrir() {
   const guardar = vi.fn(async (c: object) => ({ ...planilla, ...c, version: 2 }) as Planilla)
   const almacen = new AlmacenHoja(planilla, { guardar, leer: async () => planilla })
-  render(<Hoja almacen={almacen} planilla={planilla} />)
+  render(<Hoja almacen={almacen} planilla={planilla} />, { wrapper: MemoryRouter })
   const lineas = (id: string) =>
     almacen
       .leer()
@@ -177,8 +178,9 @@ test('detalle: agregar línea repite la fecha y Enter en el importe abre otra', 
 test('un concepto nuevo con importe y sin nombre avisa hasta que se nombra', () => {
   abrir()
   fireEvent.click(screen.getByRole('button', { name: '+ Agregar ingreso' }))
-  const nombre = screen.getAllByLabelText('Nombre del concepto').at(-1)!
-  expect(nombre).toHaveFocus()
+  const nombre = document.activeElement as HTMLInputElement
+  expect(nombre).toHaveAccessibleName('Nombre del concepto')
+  expect(nombre).toHaveValue('')
   escribir(celda('Concepto sin nombre, enero 2027'), '5')
   expect(screen.getByRole('alert')).toHaveTextContent('Escribe el nombre del concepto')
   escribir(nombre, 'Regalo')
@@ -210,4 +212,50 @@ test('S3-CA6: eliminar se puede deshacer durante 8 segundos', () => {
   expect(screen.getByRole('button', { name: 'Deshacer' })).toBeInTheDocument()
   act(() => vi.advanceTimersByTime(1))
   expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument()
+})
+
+// --- S4
+
+const fila = (nombre: string) =>
+  within(screen.getByRole('row', { name: new RegExp(`^${nombre}`) }))
+    .getAllByRole('cell')
+    .slice(0, 4)
+const textos = (nombre: string) => fila(nombre).map((c) => c.textContent)
+const resumen = () => screen.getByRole('region', { name: 'Resumen' })
+
+test('S4-CA4: el balance negativo lleva signo y color, y la tarjeta dice "Te falta"', () => {
+  abrir()
+  expect(resumen()).toHaveTextContent('Te quedaS/. 3,030.50Ingresos menos egresos')
+  escribir(celda('Luz, enero 2027'), '3000')
+  escribir(celda('Luz, febrero 2027'), '100.75')
+  expect(textos('Total egresos')).toEqual(['3,000.00', '100.75', '0.00', '3,100.75'])
+  expect(textos('Balance')).toEqual(['30.50', '−100.75', '0.00', '−70.25'])
+  expect(textos('Acumulado')).toEqual(['30.50', '−70.25', '−70.25', '−70.25'])
+  const [positivo, negativo, cero] = fila('Balance')
+  expect(positivo).toHaveClass('text-ingreso')
+  expect(negativo).toHaveClass('text-egreso')
+  expect(cero).not.toHaveClass('text-ingreso')
+  expect(resumen()).toHaveTextContent('EgresosS/. 3,100.75')
+  expect(resumen()).toHaveTextContent('Te faltaS/. 70.25')
+})
+
+test('el saldo inicial entra en Acumulado y en lo que queda, no en Balance', () => {
+  abrir()
+  escribir(screen.getByLabelText('Saldo inicial'), '-31')
+  expect(textos('Balance')).toEqual(['3,030.50', '0.00', '0.00', '3,030.50'])
+  expect(textos('Acumulado')).toEqual(['2,999.50', '2,999.50', '2,999.50', '2,999.50'])
+  expect(resumen()).toHaveTextContent('Te quedaS/. 2,999.50Incluye saldo inicial de −S/. 31.00')
+})
+
+test('Enter no sale de su sección; las flechas sí', () => {
+  const { almacen } = abrir()
+  const ventas = celda('Ventas, febrero 2027')
+  ventas.focus()
+  fireEvent.keyDown(ventas, { key: 'ArrowDown' })
+  expect(celda('Luz, febrero 2027')).toHaveFocus()
+  fireEvent.keyDown(celda('Luz, febrero 2027'), { key: 'ArrowUp' })
+  expect(ventas).toHaveFocus()
+  fireEvent.keyDown(ventas, { key: 'Enter' })
+  expect(document.activeElement).toHaveAccessibleName('Nombre del concepto')
+  expect(almacen.leer().hoja.conceptos.at(-1)!.tipo).toBe('INGRESO')
 })

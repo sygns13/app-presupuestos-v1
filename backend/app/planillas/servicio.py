@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import ColumnElement, case, delete, func, insert, select
+from sqlalchemy import ColumnElement, case, delete, func, insert, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -103,16 +103,7 @@ def crear(
 def guardar(
     db: Session, usuario_id: UUID, planilla_id: UUID, datos: e.PlanillaContenido, ahora: datetime
 ) -> e.Planilla:
-    # El bloqueo ordena dos guardados simultáneos: el segundo verá la versión nueva.
-    planilla = db.scalar(
-        select(Planilla)
-        .where(Planilla.id == planilla_id, Planilla.usuario_id == usuario_id)
-        .with_for_update()
-    )
-    if planilla is None:
-        raise _no_encontrada()
-    if planilla.version != datos.version:
-        raise ErrorApi(409, "VERSION_DESFASADA", "Esta planilla cambió en otra pestaña.")
+    planilla = _bloquear(db, usuario_id, planilla_id, datos.version)
     _validar_fechas(planilla, datos.conceptos)
 
     planilla.nombre = datos.nombre
@@ -127,6 +118,35 @@ def guardar(
         raise ErrorApi(
             422, "DATOS_INVALIDOS", "Hay identificadores que no pertenecen a esta planilla."
         ) from exc
+    return _confirmar(db, usuario_id, planilla_id)
+
+
+def cambiar_periodo(
+    db: Session, usuario_id: UUID, planilla_id: UUID, datos: e.Periodo, ahora: datetime
+) -> e.Planilla:
+    planilla = _bloquear(db, usuario_id, planilla_id, datos.version)
+    hasta = fin_periodo(datos.mes_inicio, datos.num_meses)
+    fuera = (
+        Monto.concepto_id.in_(select(Concepto.id).where(Concepto.planilla_id == planilla_id)),
+        or_(Monto.fecha < datos.mes_inicio, Monto.fecha >= hasta),
+    )
+    if datos.eliminar_fuera:
+        db.execute(delete(Monto).where(*fuera))
+    else:
+        fechas = db.scalars(select(Monto.fecha).where(*fuera).distinct())
+        meses = sorted({f"{f:%Y-%m}" for f in fechas})
+        if meses:
+            raise ErrorApi(
+                422,
+                "MONTOS_FUERA_DE_PERIODO",
+                "Hay importes fuera del nuevo periodo.",
+                meses=meses,
+            )
+    planilla.mes_inicio = datos.mes_inicio
+    planilla.num_meses = datos.num_meses
+    planilla.version += 1
+    planilla.actualizada_en = ahora
+    db.flush()
     return _confirmar(db, usuario_id, planilla_id)
 
 
@@ -171,6 +191,20 @@ def eliminar(db: Session, usuario_id: UUID, planilla_id: UUID) -> None:
     if borrada is None:
         raise _no_encontrada()
     db.commit()
+
+
+def _bloquear(db: Session, usuario_id: UUID, planilla_id: UUID, version: int) -> Planilla:
+    # El bloqueo ordena dos guardados simultáneos: el segundo verá la versión nueva.
+    planilla = db.scalar(
+        select(Planilla)
+        .where(Planilla.id == planilla_id, Planilla.usuario_id == usuario_id)
+        .with_for_update()
+    )
+    if planilla is None:
+        raise _no_encontrada()
+    if planilla.version != version:
+        raise ErrorApi(409, "VERSION_DESFASADA", "Esta planilla cambió en otra pestaña.")
+    return planilla
 
 
 def _no_encontrada() -> ErrorApi:

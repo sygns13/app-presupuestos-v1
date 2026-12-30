@@ -16,17 +16,24 @@ class ErrorRespuesta(BaseModel):
     codigo: str
     mensaje: str
     campos: dict[str, str] | None = None
+    meses: list[str] | None = None
 
 
 class ErrorApi(Exception):
     def __init__(
-        self, estado: int, codigo: str, mensaje: str, campos: dict[str, str] | None = None
+        self,
+        estado: int,
+        codigo: str,
+        mensaje: str,
+        campos: dict[str, str] | None = None,
+        meses: list[str] | None = None,
     ) -> None:
         super().__init__(mensaje)
         self.estado = estado
         self.codigo = codigo
         self.mensaje = mensaje
         self.campos = campos
+        self.meses = meses
 
 
 MENSAJES_CAMPO = {
@@ -49,16 +56,20 @@ def _mensaje_campo(error: dict[str, Any]) -> str:
 
 
 def _responder(
-    estado: int, codigo: str, mensaje: str, campos: dict[str, str] | None = None
+    estado: int,
+    codigo: str,
+    mensaje: str,
+    campos: dict[str, str] | None = None,
+    meses: list[str] | None = None,
 ) -> JSONResponse:
-    cuerpo = ErrorRespuesta(codigo=codigo, mensaje=mensaje, campos=campos)
+    cuerpo = ErrorRespuesta(codigo=codigo, mensaje=mensaje, campos=campos, meses=meses)
     return JSONResponse(cuerpo.model_dump(exclude_none=True), status_code=estado)
 
 
 def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(ErrorApi)
     def error_api(_: Request, exc: ErrorApi) -> JSONResponse:
-        return _responder(exc.estado, exc.codigo, exc.mensaje, exc.campos)
+        return _responder(exc.estado, exc.codigo, exc.mensaje, exc.campos, exc.meses)
 
     @app.exception_handler(RequestValidationError)
     def datos_invalidos(_: Request, exc: RequestValidationError) -> JSONResponse:

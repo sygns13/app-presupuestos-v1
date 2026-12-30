@@ -33,7 +33,7 @@ export function NombreConcepto({ almacen, concepto, enfocar }: Props) {
         setTexto(null)
         cambiar(inicial.current)
       }}
-      className="aria-invalid:placeholder:text-egreso placeholder:text-texto-suave h-13 w-full bg-transparent px-4 text-ellipsis outline-none"
+      className="aria-invalid:placeholder:text-egreso placeholder:text-texto-suave h-12 w-full bg-transparent px-4 text-ellipsis outline-none"
     />
   )
 }

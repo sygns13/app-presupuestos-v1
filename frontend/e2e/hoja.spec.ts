@@ -1,33 +1,26 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
-import { crearUsuario, entrar, expect, test } from './ayudas'
+import type { Locator, Page } from '@playwright/test'
+import {
+  abrirPlanilla,
+  celda,
+  cifras,
+  crearUsuario,
+  entrar,
+  expect,
+  guardado,
+  test,
+} from './ayudas'
 
-/** Crea una planilla por la API y la abre. */
-async function abrirPlanilla(page: Page, datos: { mes?: string; meses?: number } = {}) {
-  const r = await page.request.post('/api/planillas', {
-    headers: { Origin: new URL(page.url()).origin },
-    data: {
-      nombre: 'Casa',
-      mes_inicio: datos.mes ?? '2027-01',
-      num_meses: datos.meses ?? 3,
-      moneda: 'PEN',
-      saldo_inicial: '0',
-    },
-  })
-  expect(r.status()).toBe(201)
-  const { id } = (await r.json()) as { id: string }
-  await page.goto(`/planillas/${id}`)
-  await expect(page.getByRole('heading', { name: 'Casa', level: 1 })).toBeVisible()
-}
-
-const celda = (page: Page, nombre: string) => page.getByRole('textbox', { name: nombre, exact: true })
-const guardado = (page: Page) => 
-  expect(page.getByRole('status').filter({ hasText: /^✓ Guardado$/ })).toBeVisible()
-const totales = (page: Page) => page.getByRole('row', { name: /^Total ingresos/ }).getByRole('cell')
+const ingresos = (page: Page) => page.getByRole('rowgroup', { name: 'Ingresos' })
+const conceptos = (page: Page) => ingresos(page).getByLabel('Nombre del concepto')
+const totales = (page: Page) => cifras(page, 'Total ingresos')
 const nombres = (page: Page) =>
-  page
-    .getByLabel('Nombre del concepto')
-    .evaluateAll((campos) => campos.map((c) => (c as HTMLInputElement).value))
+  conceptos(page).evaluateAll((campos) => campos.map((c) => (c as HTMLInputElement).value))
+
+const centroAbajo = async (campo: Locator): Promise<[number, number]> => {
+  const r = (await campo.boundingBox())!
+  return [r.x + r.width / 2, r.y + r.height - 4]
+}
 
 test.beforeEach(async ({ page, cuenta }) => {
   await page.goto('/')
@@ -72,10 +65,10 @@ test('S3-CA3: solo con teclado', async ({ page }) => {
   // Enter en la última fila crea otra y lleva a su nombre; en blanco, no crea más.
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  await expect(page.getByLabel('Nombre del concepto')).toHaveCount(3)
-  await expect(page.getByLabel('Nombre del concepto').last()).toBeFocused()
+  await expect(conceptos(page)).toHaveCount(3)
+  await expect(conceptos(page).last()).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.getByLabel('Nombre del concepto')).toHaveCount(3)
+  await expect(conceptos(page)).toHaveCount(3)
   await page.keyboard.type('Regalo')
   await page.keyboard.press('Tab')
   await page.keyboard.type('50')
@@ -106,6 +99,20 @@ test('el aviso de celda inválida no hace perder el clic siguiente', async ({ pa
   await guardado(page)
 })
 
+test('clic y doble clic en cualquier parte de la celda editan; la fecha abre el detalle', async ({ page }) => {
+  await abrirPlanilla(page)
+  const enero = celda(page, 'Sueldo, enero 2027')
+  await page.mouse.click(...(await centroAbajo(enero)))
+  await page.keyboard.type('5')
+  await expect(enero).toHaveValue('5')
+  await celda(page, 'Sueldo, marzo 2027').click()
+  await page.mouse.dblclick(...(await centroAbajo(enero)))
+  await expect(enero).toBeFocused()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: '01/01/2027' }).click()
+  await expect(page.getByRole('dialog', { name: 'Sueldo · enero 2027' })).toBeVisible()
+})
+
 test('S3-CA5: copiar a los meses siguientes, y deshacer', async ({ page }) => {
   await abrirPlanilla(page, { meses: 4 })
   await celda(page, 'Sueldo, marzo 2027').fill('1')
@@ -126,7 +133,7 @@ test('S3-CA6: eliminar, deshacer y reordenar', async ({ page }) => {
   await page.getByRole('button', { name: 'Acciones de Sueldo' }).click()
   await page.getByRole('button', { name: 'Eliminar', exact: true }).click()
   expect(await nombres(page)).toEqual(['Otros ingresos'])
-  await expect(page.getByLabel('Nombre del concepto')).toBeFocused()
+  await expect(conceptos(page)).toBeFocused()
   await page.getByRole('button', { name: 'Deshacer' }).click()
   expect(await nombres(page)).toEqual(['Sueldo', 'Otros ingresos'])
   await expect(celda(page, 'Sueldo, enero 2027')).toHaveValue('10.00')
@@ -135,7 +142,7 @@ test('S3-CA6: eliminar, deshacer y reordenar', async ({ page }) => {
   await page.getByRole('button', { name: 'Bajar' }).click()
   await guardado(page)
   await page.reload()
-  await expect(page.getByLabel('Nombre del concepto').first()).toBeVisible()
+  await expect(conceptos(page).first()).toBeVisible()
   expect(await nombres(page)).toEqual(['Otros ingresos', 'Sueldo'])
 })
 

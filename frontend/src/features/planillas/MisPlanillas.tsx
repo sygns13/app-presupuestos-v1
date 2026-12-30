@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Cargando, ErrorCarga, Esqueleto } from '../../componentes/Avisos'
-import { botonPrimario, pagina } from '../../componentes/estilos'
+import { botonPrimario, colorSaldo, pagina } from '../../componentes/estilos'
 import { Menu } from '../../componentes/Menu'
+import { textoQueda } from '../../dominio/balance'
 import { desdeApi, formatearDinero } from '../../dominio/importe'
 import { describirPeriodo } from '../../dominio/periodo'
 import { consultaPlanillas, useDuplicarPlanilla, type PlanillaResumen } from './api'
@@ -106,7 +107,8 @@ type PropsTarjeta = {
 function Tarjeta({ planilla: p, alRenombrar, alDuplicar, alEliminar }: PropsTarjeta) {
   const ingresos = desdeApi(p.total_ingresos)
   const egresos = desdeApi(p.total_egresos)
-  const balance = ingresos - egresos
+  const saldoInicial = desdeApi(p.saldo_inicial)
+  const queda = saldoInicial + ingresos - egresos
   return (
     <li className="rounded-tarjeta border-borde bg-superficie hover:border-borde-campo relative border p-5 transition-colors duration-150">
       <div className="flex items-start justify-between gap-2">
@@ -131,12 +133,15 @@ function Tarjeta({ planilla: p, alRenombrar, alDuplicar, alEliminar }: PropsTarj
       </div>
       <p className="text-texto-suave text-sm">{describirPeriodo(p.mes_inicio, p.num_meses)}</p>
       <dl className="mt-5 space-y-1.5 text-sm">
+        {saldoInicial !== 0 && (
+          <Fila nombre="Saldo inicial" valor={formatearDinero(saldoInicial, p.moneda)} />
+        )}
         <Fila nombre="Ingresos" valor={formatearDinero(ingresos, p.moneda)} />
         <Fila nombre="Egresos" valor={formatearDinero(egresos, p.moneda)} />
         <Fila
-          nombre="Balance"
-          valor={formatearDinero(balance, p.moneda)}
-          className={`border-borde border-t pt-2.5 text-base font-semibold ${balance < 0 ? 'text-egreso' : balance > 0 ? 'text-ingreso' : ''}`}
+          nombre={textoQueda(queda)}
+          valor={formatearDinero(Math.abs(queda), p.moneda)}
+          className={`border-borde border-t pt-2.5 text-base font-semibold ${colorSaldo(queda)}`}
         />
       </dl>
     </li>

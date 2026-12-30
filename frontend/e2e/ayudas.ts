@@ -25,6 +25,53 @@ export async function entrar(page: Page, cuenta: Cuenta) {
   await expect(page.getByRole('button', { name: cuenta.nombre })).toBeVisible()
 }
 
+type Monto = [fecha: string, importe: string]
+type DatosPlanilla = {
+  nombre?: string
+  mes?: string
+  meses?: number
+  saldo?: string
+  /** Si se dan, reemplazan a los conceptos sugeridos. */
+  conceptos?: { tipo: 'INGRESO' | 'EGRESO'; nombre: string; montos: Monto[] }[]
+}
+
+/** Crea una planilla por la API y la abre. */
+export async function abrirPlanilla(page: Page, datos: DatosPlanilla = {}) {
+  const nombre = datos.nombre ?? 'Casa'
+  const headers = { Origin: new URL(page.url()).origin }
+  const r = await page.request.post('/api/planillas', {
+    headers,
+    data: {
+      nombre,
+      mes_inicio: datos.mes ?? '2027-01',
+      num_meses: datos.meses ?? 3,
+      moneda: 'PEN',
+      saldo_inicial: datos.saldo ?? '0',
+    },
+  })
+  expect(r.status()).toBe(201)
+  const { id } = (await r.json()) as { id: string }
+  if (datos.conceptos) {
+    const conceptos = datos.conceptos.map(({ montos, ...c }) => ({
+      ...c,
+      id: randomUUID(),
+      montos: montos.map(([fecha, importe]) => ({ id: randomUUID(), fecha, importe })),
+    }))
+    const data = { version: 1, nombre, saldo_inicial: datos.saldo ?? '0', conceptos }
+    expect((await page.request.put(`/api/planillas/${id}`, { headers, data })).status()).toBe(200)
+  }
+  await page.goto(`/planillas/${id}`)
+  await expect(page.getByRole('heading', { name: nombre, level: 1 })).toBeVisible()
+}
+
+export const celda = (page: Page, nombre: string) =>
+  page.getByRole('textbox', { name: nombre, exact: true })
+export const guardado = (page: Page) =>
+  expect(page.getByRole('status').filter({ hasText: /^✓ Guardado$/ })).toBeVisible()
+/** Celdas de una fila de totales: una por mes, el total y la vacía de acciones. */
+export const cifras = (page: Page, fila: string) =>
+  page.getByRole('row', { name: new RegExp(`^${fila}`) }).getByRole('cell')
+
 export const test = base.extend<{ cuenta: Cuenta }>({
   // eslint-disable-next-line no-empty-pattern
   cuenta: async ({}, usar) => usar(crearUsuario()),

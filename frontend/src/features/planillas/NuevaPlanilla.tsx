@@ -6,17 +6,15 @@ import { Campo } from '../../componentes/Campo'
 import { Dialogo } from '../../componentes/Dialogo'
 import { botonPrimario, botonSecundario, campoTexto } from '../../componentes/estilos'
 import { haciaApi, leerImporte, MONEDAS, type Moneda } from '../../dominio/importe'
-import { crearMes, describirPeriodo, mesActual, MESES, partesMes } from '../../dominio/periodo'
+import { crearMes, mesActual, partesMes } from '../../dominio/periodo'
 import { useCrearPlanilla } from './api'
+import { CamposPeriodo } from './CamposPeriodo'
+import { esquemaPeriodo } from './esquemaPeriodo'
 import { nombrePlanilla } from './nombre'
-
-const anioValido = (anio: number) => Number.isInteger(anio) && anio >= 2000 && anio <= 2099
 
 const esquema = z.object({
   nombre: nombrePlanilla,
-  mes: z.coerce.number<string>(),
-  anio: z.coerce.number<string>().refine(anioValido, 'Escribe un año entre 2000 y 2099.'),
-  numMeses: z.coerce.number<string>(),
+  ...esquemaPeriodo,
   moneda: z.enum(Object.keys(MONEDAS) as Moneda[]),
   saldo: z.string().transform((texto, ctx) => {
     const r = leerImporte(texto, { negativo: true })
@@ -65,40 +63,11 @@ export function NuevaPlanilla({ alCerrar }: { alCerrar: () => void }) {
         <Campo id="nombre" etiqueta="Nombre" error={errors.nombre?.message}>
           {(a) => <input {...a} {...register('nombre')} autoComplete="off" className={campoTexto} />}
         </Campo>
-        <div className="grid grid-cols-[1fr_6rem] gap-3">
-          <Campo id="mes" etiqueta="Mes de inicio">
-            {(a) => (
-              <select {...a} {...register('mes')} className={campoTexto}>
-                {MESES.map((m, i) => (
-                  <option key={m} value={i + 1}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Campo>
-          <Campo id="anio" etiqueta="Año" error={errors.anio?.message}>
-            {(a) => (
-              <input {...a} {...register('anio')} inputMode="numeric" maxLength={4} className={campoTexto} />
-            )}
-          </Campo>
-        </div>
-        <Campo id="num-meses" etiqueta="Cantidad de meses">
-          {(a) => (
-            <select {...a} {...register('numMeses')} className={campoTexto}>
-              {MESES.map((_, i) => (
-                <option key={i} value={i + 1}>
-                  {i + 1} {i ? 'meses' : 'mes'}
-                </option>
-              ))}
-            </select>
-          )}
-        </Campo>
-        {anioValido(Number(anio)) && (
-          <p className="text-texto-suave text-sm">
-            Periodo: {describirPeriodo(crearMes(Number(anio), Number(mes)), Number(numMeses))}
-          </p>
-        )}
+        <CamposPeriodo
+          registrar={(nombre) => register(nombre)}
+          valores={{ mes, anio, numMeses }}
+          errorAnio={errors.anio?.message}
+        />
         <div className="grid grid-cols-2 gap-3">
           <Campo id="moneda" etiqueta="Moneda">
             {(a) => (

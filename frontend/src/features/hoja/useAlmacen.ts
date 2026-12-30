@@ -6,6 +6,16 @@ import { consultaPlanilla, refrescarLista, type Planilla } from '../planillas/ap
 import { AlmacenHoja } from './almacen'
 import { claveHoja, hojaAbierta, retenerHoja } from './registro'
 
+/** Mientras el componente está en pantalla, la hoja no cambia por lo que llegue del servidor. */
+export function useCongelar(almacen: AlmacenHoja) {
+  useEffect(() => {
+    almacen.congelada = true
+    return () => {
+      almacen.congelada = false
+    }
+  }, [almacen])
+}
+
 /** Hoja editable de una planilla. Reutiliza la que quedó con cambios por guardar. */
 export function useAlmacen(id: string) {
   const cliente = useQueryClient()
