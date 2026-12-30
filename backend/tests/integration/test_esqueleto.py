@@ -1,18 +1,15 @@
 import pytest
 from alembic import command
 from alembic.config import Config
-from fastapi.testclient import TestClient
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.exc import ProgrammingError
 
-from app.db import ESQUEMA, obtener_engine
-from app.main import crear_app
+from app.db import ESQUEMA
+from tests.integration.conftest import NuevoCliente
 
 
-def test_s0_ca2_salud_ok_con_el_rol_de_la_api(engine_app: Engine) -> None:
-    app = crear_app()
-    app.dependency_overrides[obtener_engine] = lambda: engine_app
-    r = TestClient(app).get("/api/salud")
+def test_s0_ca2_salud_ok_con_el_rol_de_la_api(nuevo_cliente: NuevoCliente) -> None:
+    r = nuevo_cliente().get("/api/salud")
     assert (r.status_code, r.json()) == (200, {"estado": "ok"})
 
 
@@ -33,6 +30,11 @@ def test_s0_ca5_rol_app_no_crea_tablas(engine_app: Engine, esquema: str) -> None
         pytest.raises(ProgrammingError, match="permission denied for schema"),
     ):
         con.execute(text(f"CREATE TABLE {esquema}.intruso (id int)"))
+
+
+def test_modelos_y_migraciones_coinciden(alembic: Config) -> None:
+    command.upgrade(alembic, "head")
+    command.check(alembic)
 
 
 def test_s0_rol_app_obtiene_permisos_en_tablas_nuevas(

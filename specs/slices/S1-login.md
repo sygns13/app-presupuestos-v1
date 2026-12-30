@@ -22,7 +22,8 @@
 - Sesión vencida en cualquier llamada (401) → `/login`, con aviso, y vuelta a la ruta original tras entrar.
 - La ruta de retorno solo admite rutas internas.
 - El contador de intentos vive en memoria de la API (un solo proceso). Reiniciar la API lo borra; aceptado.
-- La IP se toma de `X-Forwarded-For` solo si viene del proxy de confianza.
+- La IP se toma de `X-Forwarded-For` solo si la conexión viene de una red privada (nginx).
+- Cambiar la clave de un usuario: `docker compose -f compose.yaml -f compose.local.yaml exec api python -m app.cli cambiar-clave --username X`.
 
 ## Criterios de aceptación
 

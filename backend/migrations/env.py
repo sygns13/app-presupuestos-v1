@@ -1,6 +1,7 @@
 from alembic import context
 from sqlalchemy import create_engine
 
+from app.auth import modelos as _auth  # noqa: F401  (registra las tablas)
 from app.config import obtener_config
 from app.db import ESQUEMA, Base
 

@@ -17,6 +17,14 @@ Abrir http://localhost:5180. La API queda en http://localhost:8010/api/docs.
 
 `preparar.mjs` crea `.env` y el esquema `finanzas` dentro del PostgreSQL indicado en `.env`. Se puede repetir.
 
+Crear un usuario (la contraseña se muestra una sola vez):
+
+```
+docker compose -f compose.yaml -f compose.local.yaml exec api python -m app.cli crear-usuario --username ana --nombre "Ana"
+```
+
+`cambiar-clave --username ana` genera otra y cierra sus sesiones.
+
 Detener: `docker compose -f compose.yaml -f compose.local.yaml down`. Los datos quedan en PostgreSQL.
 
 ## Desarrollo

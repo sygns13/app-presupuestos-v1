@@ -20,5 +20,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  api:
+    environment:
+      ORIGENES_PERMITIDOS: http://localhost:5181
+      COOKIE_SEGURA: "false"
   web:
     ports: ["127.0.0.1:5181:8080"]

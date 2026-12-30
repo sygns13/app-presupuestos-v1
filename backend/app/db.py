@@ -1,7 +1,10 @@
+from collections.abc import Iterator
 from functools import lru_cache
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Engine, MetaData, create_engine
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.config import obtener_config
 
@@ -36,3 +39,11 @@ def crear_engine(url: str) -> Engine:
 @lru_cache
 def obtener_engine() -> Engine:
     return crear_engine(obtener_config().database_url)
+
+
+def obtener_db(engine: Annotated[Engine, Depends(obtener_engine)]) -> Iterator[Session]:
+    with Session(engine) as db:
+        yield db
+
+
+Db = Annotated[Session, Depends(obtener_db)]

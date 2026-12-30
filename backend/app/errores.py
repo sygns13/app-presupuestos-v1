@@ -1,6 +1,14 @@
-from fastapi import Request
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolAgotado
+from starlette.exceptions import HTTPException
+
+log = logging.getLogger("finanzas")
 
 
 class ErrorRespuesta(BaseModel):
@@ -13,9 +21,47 @@ class ErrorApi(Exception):
     def __init__(self, estado: int, codigo: str, mensaje: str) -> None:
         super().__init__(mensaje)
         self.estado = estado
-        self.cuerpo = ErrorRespuesta(codigo=codigo, mensaje=mensaje)
+        self.codigo = codigo
+        self.mensaje = mensaje
 
 
-def manejar_error_api(_: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, ErrorApi)  # noqa: S101
-    return JSONResponse(exc.cuerpo.model_dump(exclude_none=True), status_code=exc.estado)
+MENSAJES_CAMPO = {
+    "missing": "Es obligatorio.",
+    "string_too_short": "Es demasiado corto.",
+    "string_too_long": "Es demasiado largo.",
+}
+
+
+def _responder(
+    estado: int, codigo: str, mensaje: str, campos: dict[str, str] | None = None
+) -> JSONResponse:
+    cuerpo = ErrorRespuesta(codigo=codigo, mensaje=mensaje, campos=campos)
+    return JSONResponse(cuerpo.model_dump(exclude_none=True), status_code=estado)
+
+
+def registrar_manejadores(app: FastAPI) -> None:
+    @app.exception_handler(ErrorApi)
+    def error_api(_: Request, exc: ErrorApi) -> JSONResponse:
+        return _responder(exc.estado, exc.codigo, exc.mensaje)
+
+    @app.exception_handler(RequestValidationError)
+    def datos_invalidos(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # No se devuelve el valor recibido: puede ser una contraseña.
+        campos = {
+            ".".join(str(p) for p in e["loc"][1:]): MENSAJES_CAMPO.get(e["type"], "No es válido.")
+            for e in exc.errors()
+        }
+        return _responder(422, "DATOS_INVALIDOS", "Revisa los datos enviados.", campos)
+
+    @app.exception_handler(HTTPException)
+    def error_http(_: Request, exc: HTTPException) -> JSONResponse:
+        if exc.status_code == 404:
+            return _responder(404, "NO_ENCONTRADO", "No encontrado.")
+        return _responder(exc.status_code, "PETICION_INVALIDA", "Petición no válida.")
+
+    @app.exception_handler(OperationalError)
+    @app.exception_handler(PoolAgotado)
+    def sin_bd(_: Request, exc: Exception) -> JSONResponse:
+        # Solo el tipo: el mensaje puede incluir datos de conexión.
+        log.error("BD no disponible: %s", type(exc).__name__)
+        return _responder(503, "BD_NO_DISPONIBLE", "La base de datos no responde.")

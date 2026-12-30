@@ -1,7 +1,6 @@
 import type { components } from './schema'
 
 type CuerpoError = components['schemas']['ErrorRespuesta']
-export type Salud = components['schemas']['Salud']
 
 export class ErrorApi extends Error {
   constructor(
@@ -29,7 +28,12 @@ export async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T>
       cuerpo?.mensaje ?? 'El servidor no responde.',
     )
   }
-  return (await r.json()) as T
+  return (r.status === 204 ? undefined : await r.json()) as T
 }
 
-export const obtenerSalud = () => pedir<Salud>('/salud')
+export const enviar = <T>(metodo: 'POST' | 'PUT', ruta: string, cuerpo?: unknown) =>
+  pedir<T>(ruta, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  })

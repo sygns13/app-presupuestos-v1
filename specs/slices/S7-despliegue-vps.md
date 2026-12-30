@@ -40,6 +40,8 @@ Después: igualar la versión mayor de PostgreSQL en local y repetir la puerta d
 - Orden: `migrate` → `api` → `web`. Si `migrate` falla, no se sustituye la versión en marcha.
 - `web` escucha solo en la red interna o en 127.0.0.1; el proxy añade HTTPS y redirige HTTP.
 - Producción: cookie `Secure`, `/docs` desactivado, límites de memoria, reinicio automático y rotación de logs.
+- nginx debe tomar la IP real que envía el proxy del VPS (`real_ip`); si no, el límite de intentos vería a todos con la misma IP.
+- `ORIGENES_PERMITIDOS=https://$DOMINIO` y `COOKIE_SEGURA=true`.
 - Crear el usuario de producción con el comando de S1.
 
 ## 4. Backup

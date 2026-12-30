@@ -98,6 +98,7 @@ Aspecto: sereno, cálido, tipo cuaderno de cuentas moderno. Los números son pro
 | texto | `#1F2A2E` | Principal |
 | texto-suave | `#5B676B` | Secundario |
 | borde | `#E3DFD6` | Líneas |
+| borde-campo | `#8A9296` | Contorno de campos (contraste ≥ 3:1) |
 | primario | `#1F5F5B` | Botones, foco |
 | ingreso | `#1E7A4C` | Ingresos, balance positivo |
 | egreso | `#B4472E` | Egresos, balance negativo |

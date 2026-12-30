@@ -1,32 +1,39 @@
-import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
-from sqlalchemy.exc import SQLAlchemyError
 
+from app.auth import rutas as auth
+from app.auth.dependencias import usuario_actual
+from app.auth.limitador import Limitador
 from app.db import obtener_engine
-from app.errores import ErrorApi, ErrorRespuesta, manejar_error_api
-
-log = logging.getLogger("finanzas")
-rutas = APIRouter(prefix="/api")
+from app.errores import ErrorRespuesta, registrar_manejadores
+from app.seguridad import verificar_origen
 
 
 class Salud(BaseModel):
     estado: Literal["ok"]
 
 
-@rutas.get("/salud", responses={503: {"model": ErrorRespuesta}})
+publicas = APIRouter(prefix="/api", responses={422: {"model": ErrorRespuesta}})
+# Toda ruta nueva va aquí: exige sesión.
+privadas = APIRouter(
+    prefix="/api",
+    dependencies=[Depends(usuario_actual)],
+    responses={401: {"model": ErrorRespuesta}, 422: {"model": ErrorRespuesta}},
+)
+
+
+@publicas.get("/salud", responses={503: {"model": ErrorRespuesta}})
 def salud(engine: Annotated[Engine, Depends(obtener_engine)]) -> Salud:
-    try:
-        with engine.connect() as con:
-            con.execute(text("SELECT 1"))
-    except SQLAlchemyError as exc:
-        # Solo el tipo: el mensaje puede incluir datos de conexión.
-        log.error("BD no disponible: %s", type(exc).__name__)
-        raise ErrorApi(503, "BD_NO_DISPONIBLE", "La base de datos no responde.") from exc
+    with engine.connect() as con:
+        con.execute(text("SELECT 1"))
     return Salud(estado="ok")
+
+
+publicas.include_router(auth.publicas)
+privadas.include_router(auth.privadas)
 
 
 def crear_app() -> FastAPI:
@@ -35,9 +42,12 @@ def crear_app() -> FastAPI:
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
+        dependencies=[Depends(verificar_origen)],
     )
-    app.add_exception_handler(ErrorApi, manejar_error_api)
-    app.include_router(rutas)
+    app.state.limitador = Limitador()
+    registrar_manejadores(app)
+    app.include_router(publicas)
+    app.include_router(privadas)
     return app
 
 

@@ -28,7 +28,7 @@
 | ID | Criterio | Test |
 |---|---|---|
 | S0-CA1 | Desde un clon limpio, `node scripts/preparar.mjs` y `docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait` dejan todo sano | Humo |
-| S0-CA2 | `http://localhost:5180` muestra "API conectada" | E2E |
+| S0-CA2 | `http://localhost:5180` abre sin errores y llega a la API. Desde S1 la conexión solo se muestra si falla | E2E |
 | S0-CA3 | Con la BD detenida, `/api/salud` responde 503 y la web muestra el error sin romperse | Integración + E2E |
 | S0-CA4 | Tras migrar, no hay objetos nuevos en `public` | Integración |
 | S0-CA5 | `finanzas_app` no puede crear tablas | Integración |
