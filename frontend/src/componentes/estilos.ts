@@ -5,7 +5,9 @@ export const botonPrimario = `${boton} bg-primario text-superficie hover:bg-prim
 export const botonSecundario = `${boton} border-borde-campo bg-superficie hover:bg-fondo border`
 export const botonPeligro = `${boton} bg-egreso text-superficie hover:bg-egreso/90`
 
-export const campoTexto =
-  'rounded-tarjeta border-borde-campo bg-superficie h-11 w-full border px-3 aria-invalid:border-egreso'
+/** Sin tamaño: cada uso pone el suyo. */
+export const campoBase =
+  'rounded-tarjeta border-borde-campo bg-superficie border px-3 aria-invalid:border-egreso'
+export const campoTexto = `${campoBase} h-11 w-full`
 
 export const pagina = 'mx-auto max-w-5xl px-4 py-8 sm:px-6'

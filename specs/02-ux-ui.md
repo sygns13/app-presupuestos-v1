@@ -69,6 +69,7 @@ Agregar línea repite la última fecha usada; Enter en el importe guarda y abre 
 | Tab / Shift+Tab | Celda siguiente / anterior |
 | Enter / flechas arriba-abajo | Celda inferior / superior |
 | Esc | Descarta el cambio de la celda |
+| Alt+↓ | Abre el detalle de la celda |
 | Enter en el último concepto | Crea una fila nueva y enfoca su nombre |
 | Menú ⋮ → Copiar a los meses siguientes | Repite las líneas de la celda activa, reemplazando los meses siguientes; aviso con Deshacer. Si el día no existe (31), usa el último del mes; las líneas siguen separadas |
 | Menú ⋮ → Eliminar | Quita la fila; aviso con Deshacer 8 s |
@@ -82,7 +83,8 @@ Agregar línea repite la última fecha usada; Enter en el importe guarda y abre 
 | Cambios pendientes | Guardando… |
 | Correcto | Guardado |
 | Sin red o error 5xx | Sin guardar. Reintentando… |
-| Celda inválida | Corrige las celdas marcadas para guardar |
+| Celda inválida o concepto sin nombre | Corrige lo marcado para guardarlo. Lo demás sí se guarda; el motivo se lee sobre la tabla |
+| Rechazo del servidor (4xx) | Sin guardar. {motivo} |
 | Conflicto 409 | Esta planilla cambió en otra pestaña. [Cargar la última versión] |
 
 Autoguardado 800 ms después del último cambio. Al cerrar con cambios pendientes, el navegador avisa.

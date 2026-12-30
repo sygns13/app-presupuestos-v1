@@ -34,7 +34,8 @@ test('S2-CA1 y CA2: del estado vacío a una planilla que cruza el año', async (
   await page.getByRole('button', { name: 'Crear planilla' }).click()
 
   await expect(page).toHaveURL(/\/planillas\/[0-9a-f-]{36}$/)
-  await expect(page.getByText('nov 2026 – feb 2027 · Saldo inicial −S/. 1,200.50')).toBeVisible()
+  await expect(page.getByText('nov 2026 – feb 2027')).toBeVisible()
+  await expect(page.getByLabel('Saldo inicial')).toHaveValue('−1,200.50')
   await expect(page.getByText('Alimentación')).toBeVisible()
   await accesible(page)
 

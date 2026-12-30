@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query'
 import { enviar, ErrorApi, pedir } from '../../api/cliente'
 import type { components } from '../../api/schema'
+import { descartarHojas, guardarHojas } from '../hoja/registro'
 
 export type Usuario = components['schemas']['UsuarioActual']
 export type Credenciales = components['schemas']['Credenciales']
@@ -38,10 +39,12 @@ export const consultaSesion = queryOptions({
 })
 
 /** Un 401 en cualquier llamada lleva al login. */
+export function vigilarSesion(cliente: QueryClient, error: unknown) {
+  if (es401(error)) cliente.setQueryData(CLAVE, sinSesion(cliente))
+}
+
 export function crearClienteConsultas() {
-  const alFallar = (e: unknown) => {
-    if (es401(e)) cliente.setQueryData(CLAVE, sinSesion(cliente))
-  }
+  const alFallar = (e: unknown) => vigilarSesion(cliente, e)
   const cliente: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: alFallar }),
     mutationCache: new MutationCache({ onError: alFallar }),
@@ -51,6 +54,7 @@ export function crearClienteConsultas() {
 
 /** Cambia la sesión y descarta los datos del usuario anterior. */
 function fijarSesion(cliente: QueryClient, usuario: Usuario | null) {
+  descartarHojas(usuario?.username)
   cliente.removeQueries({ predicate: (q) => q.queryKey[0] !== CLAVE[0] })
   cliente.setQueryData<Sesion>(CLAVE, { usuario, vencida: false })
 }
@@ -67,6 +71,7 @@ export function useSalir() {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: async () => {
+      await guardarHojas()
       try {
         await enviar<void>('POST', '/auth/logout')
       } catch (e) {

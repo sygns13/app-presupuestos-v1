@@ -1,13 +1,12 @@
 import hashlib
 import secrets
 from threading import BoundedSemaphore
-from typing import Annotated
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from fastapi import Depends, Request
+from fastapi import Request
 
-from app.config import Config, obtener_config
+from app.config import Ajustes
 from app.errores import ErrorApi
 
 _hasher = PasswordHasher()  # Argon2id
@@ -48,7 +47,7 @@ def hashear_token(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()
 
 
-def verificar_origen(request: Request, config: Annotated[Config, Depends(obtener_config)]) -> None:
+def verificar_origen(request: Request, config: Ajustes) -> None:
     """CSRF: toda escritura debe venir de la propia web."""
     if request.method in {"GET", "HEAD", "OPTIONS"}:
         return

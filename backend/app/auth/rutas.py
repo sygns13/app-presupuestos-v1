@@ -1,19 +1,15 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Request, Response
 
 from app.auth import servicio
 from app.auth.dependencias import COOKIE, Actual, Ahora
 from app.auth.esquemas import Credenciales, UsuarioActual
 from app.auth.limitador import Limitador
-from app.config import Config, obtener_config
+from app.config import Ajustes
 from app.db import Db
 from app.errores import ErrorApi, ErrorRespuesta
 
 publicas = APIRouter(prefix="/auth", tags=["auth"])
 privadas = APIRouter(prefix="/auth", tags=["auth"])
-
-Ajustes = Annotated[Config, Depends(obtener_config)]
 
 
 @publicas.post("/login", responses={401: {"model": ErrorRespuesta}, 429: {"model": ErrorRespuesta}})

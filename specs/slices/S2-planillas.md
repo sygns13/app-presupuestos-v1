@@ -22,7 +22,7 @@
 | Moneda | `PEN`, `USD` o `EUR` | `PEN` |
 | Saldo inicial | Importe, admite negativo | 0 |
 
-Al crear → abre la planilla con conceptos sugeridos y sin importes. Ingresos: Sueldo, Otros ingresos. Egresos: Vivienda, Alimentación, Transporte, Servicios, Salud, Otros gastos.
+Al crear → abre la planilla con conceptos sugeridos y sin importes. Ingresos: los de `INGRESOS_SUGERIDOS` en `.env` (por defecto Sueldo, Otros ingresos). Egresos: Vivienda, Alimentación, Transporte, Servicios, Salud, Otros gastos.
 
 En S2 la ruta `/planillas/:id` muestra solo cabecera y conceptos en lectura.
 

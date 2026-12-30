@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { enviar, ErrorApi, pedir } from '../../api/cliente'
 import type { components } from '../../api/schema'
 
@@ -25,13 +25,23 @@ export const consultaPlanilla = (id: string) =>
     retry: reintentar,
   })
 
+/**
+ * Vuelve a pedir la lista. Cancela antes la carga en curso: pudo leer datos de antes del
+ * cambio, y sin cancelarla se daría por buena.
+ */
+export async function refrescarLista(cliente: QueryClient) {
+  const { queryKey } = consultaPlanillas
+  await cliente.cancelQueries({ queryKey })
+  await cliente.invalidateQueries({ queryKey })
+}
+
 function useCambio<D, R>(accion: (datos: D) => Promise<R>, alTerminar?: (r: R, d: D) => void) {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: accion,
     onSuccess: async (r, d) => {
       alTerminar?.(r, d)
-      await cliente.invalidateQueries({ queryKey: consultaPlanillas.queryKey })
+      await refrescarLista(cliente)
     },
   })
 }

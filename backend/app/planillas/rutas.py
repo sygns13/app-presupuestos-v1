@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter
 
 from app.auth.dependencias import Actual, Ahora
+from app.config import Ajustes
 from app.db import Db
 from app.errores import ErrorRespuesta
 from app.planillas import servicio
@@ -18,8 +19,8 @@ def listar(usuario: Actual, db: Db) -> list[PlanillaResumen]:
 
 
 @rutas.post("", status_code=201)
-def crear(datos: PlanillaNueva, usuario: Actual, db: Db, ahora: Ahora) -> Planilla:
-    return servicio.crear(db, usuario.id, datos, ahora)
+def crear(datos: PlanillaNueva, usuario: Actual, db: Db, ahora: Ahora, config: Ajustes) -> Planilla:
+    return servicio.crear(db, usuario.id, datos, config.ingresos, ahora)
 
 
 @una.get("")

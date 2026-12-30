@@ -14,7 +14,9 @@ from sqlalchemy import Engine, event, inspect, text
 from sqlalchemy.orm import Session
 
 from app.auth import servicio as auth
-from tests.integration.conftest import Cuenta, NuevoCliente, Reloj, entrar
+from app.config import Config as Settings
+from app.config import obtener_config
+from tests.integration.conftest import ORIGEN, Cuenta, NuevoCliente, Reloj, entrar
 
 NUEVA = {
     "nombre": "Presupuesto 2027",
@@ -102,6 +104,14 @@ def test_s2_crear_trae_conceptos_sugeridos(a: TestClient) -> None:
         ("EGRESO", "Otros gastos", []),
     ]
     assert leer(a, p) == p
+
+
+def test_s2_ingresos_sugeridos_configurables(app: FastAPI, a: TestClient) -> None:
+    app.dependency_overrides[obtener_config] = lambda: Settings(
+        database_url="", origenes_permitidos=ORIGEN, ingresos_sugeridos="Alquiler norte, Sueldo ,"
+    )
+    nombres = [c["nombre"] for c in crear(a)["conceptos"]]
+    assert nombres[:3] == ["Alquiler norte", "Sueldo", "Vivienda"]
 
 
 @pytest.mark.parametrize(
@@ -293,6 +303,17 @@ def test_s3_ca13_varias_lineas_el_mismo_dia_conservan_orden_y_detalle(a: TestCli
     ventas, bus = p["conceptos"]
     assert [ventas["nombre"], bus["nombre"]] == ["Ventas", "Bus"]
     assert [m["importe"] for m in ventas["montos"]] == ["5.00", "9.00", "1.00"]
+
+
+def test_s3_ca17_editar_o_quitar_una_linea_no_altera_las_demas(a: TestClient) -> None:
+    p = con_datos(a)
+    [_, comida] = p["conceptos"]
+    mercado, pan = comida["montos"]
+    mercado["importe"] = "99.00"
+    p = guardar(a, p)
+    assert p["conceptos"][1]["montos"] == [mercado, pan]
+    p["conceptos"][1]["montos"] = [pan]
+    assert guardar(a, p)["conceptos"][1]["montos"] == [pan]
 
 
 def test_s3_ca7_version_desfasada_no_sobrescribe(a: TestClient) -> None:

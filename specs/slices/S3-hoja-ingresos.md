@@ -54,6 +54,8 @@ Es el slice con más riesgo de UX: resuelve la edición de celdas y el guardado 
 - La respuesta no pisa lo que el usuario escribió después de enviarla.
 - Error de red o 5xx: reintentos a 1, 2, 4… hasta 30 s. 4xx no se reintenta.
 - Si un PUT se guardó pero la respuesta se perdió, el reintento dará 409. El cliente lee la planilla: si el contenido coincide con lo enviado, sigue sin avisar; si no, muestra el conflicto.
+- Al salir de la hoja se guarda lo pendiente sin esperar los 800 ms. Si falla, sigue reintentando mientras la app esté abierta, y al volver se ve lo no guardado.
+- Al volver a la pestaña, si no hay cambios propios, se toma la última versión del servidor.
 - Fila nueva sin nombre: no se envía mientras no tenga importes. Con importes y sin nombre, se marca como inválida.
 
 ## Criterios de aceptación

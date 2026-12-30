@@ -7,6 +7,7 @@ export class ErrorApi extends Error {
     readonly estado: number,
     readonly codigo: string,
     mensaje: string,
+    readonly campos: Record<string, string> = {},
   ) {
     super(mensaje)
   }
@@ -15,7 +16,7 @@ export class ErrorApi extends Error {
 export async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
   let r: Response
   try {
-    r = await fetch(`/api${ruta}`, opciones)
+    r = await fetch(`/api${ruta}`, { signal: AbortSignal.timeout(20_000), ...opciones })
   } catch {
     throw new ErrorApi(0, 'SIN_CONEXION', 'No hay conexión con el servidor.')
   }
@@ -26,6 +27,7 @@ export async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T>
       r.status,
       cuerpo?.codigo ?? 'ERROR_SERVIDOR',
       cuerpo?.mensaje ?? 'El servidor no responde.',
+      cuerpo?.campos ?? {},
     )
   }
   return (r.status === 204 ? undefined : await r.json()) as T

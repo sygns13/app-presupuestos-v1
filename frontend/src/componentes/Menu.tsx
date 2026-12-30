@@ -1,6 +1,6 @@
 import { useId, useRef, type ReactNode } from 'react'
 
-type Accion = { texto: string; alElegir: () => void; peligro?: boolean }
+type Accion = { texto: string; alElegir: () => void; peligro?: boolean; inactiva?: boolean }
 type Props = { etiqueta: string; acciones: Accion[]; children: ReactNode }
 
 /** Menú de acciones sobre popover nativo: se cierra con Esc o al pulsar fuera. */
@@ -32,7 +32,7 @@ export function Menu({ etiqueta, acciones, children }: Props) {
         id={id}
         popover="auto"
         onToggle={(e) => e.newState === 'open' && ubicar(e.currentTarget)}
-        className="rounded-tarjeta border-borde bg-superficie text-texto absolute inset-auto m-0 w-44 border p-1.5 shadow-md"
+        className="rounded-tarjeta border-borde bg-superficie text-texto absolute inset-auto m-0 min-w-44 border p-1.5 shadow-md"
       >
         {acciones.map((a) => (
           <button
@@ -41,7 +41,8 @@ export function Menu({ etiqueta, acciones, children }: Props) {
             popoverTarget={id}
             popoverTargetAction="hide"
             onClick={a.alElegir}
-            className={`hover:bg-fondo w-full rounded-md px-2.5 py-2 text-left text-sm font-medium ${a.peligro ? 'text-egreso' : ''}`}
+            disabled={a.inactiva}
+            className={`hover:bg-fondo disabled:text-texto-suave w-full rounded-md px-2.5 py-2 text-left text-sm font-medium ${a.peligro ? 'text-egreso' : ''}`}
           >
             {a.texto}
           </button>

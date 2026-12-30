@@ -5,7 +5,7 @@ export function Cabecera({ usuario }: { usuario: Usuario }) {
   const salir = useSalir()
   return (
     <header className="border-borde bg-superficie flex h-14 items-center justify-between gap-4 border-b px-4 sm:px-6">
-      <Link to="/" className="flex items-center gap-2.5 font-semibold">
+      <Link to="/" className="flex items-center gap-2.5 font-semibold whitespace-nowrap">
         <img src="/icono.svg" alt="" className="size-7" />
         Finanzas personales
       </Link>

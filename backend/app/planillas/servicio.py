@@ -14,15 +14,13 @@ from app.planillas.modelos import Concepto, Monto, Planilla
 LARGO_NOMBRE = 100
 SUFIJO_COPIA = " (copia)"
 
-CONCEPTOS_SUGERIDOS: tuple[tuple[e.Tipo, str], ...] = (
-    ("INGRESO", "Sueldo"),
-    ("INGRESO", "Otros ingresos"),
-    ("EGRESO", "Vivienda"),
-    ("EGRESO", "Alimentación"),
-    ("EGRESO", "Transporte"),
-    ("EGRESO", "Servicios"),
-    ("EGRESO", "Salud"),
-    ("EGRESO", "Otros gastos"),
+EGRESOS_SUGERIDOS = (
+    "Vivienda",
+    "Alimentación",
+    "Transporte",
+    "Servicios",
+    "Salud",
+    "Otros gastos",
 )
 
 
@@ -69,7 +67,17 @@ def obtener(db: Session, usuario_id: UUID, planilla_id: UUID) -> e.Planilla:
     return e.Planilla.model_validate(planilla)
 
 
-def crear(db: Session, usuario_id: UUID, datos: e.PlanillaNueva, ahora: datetime) -> e.Planilla:
+def crear(
+    db: Session,
+    usuario_id: UUID,
+    datos: e.PlanillaNueva,
+    ingresos: Iterable[str],
+    ahora: datetime,
+) -> e.Planilla:
+    sugeridos: list[tuple[e.Tipo, str]] = [
+        *(("INGRESO", n) for n in ingresos),
+        *(("EGRESO", n) for n in EGRESOS_SUGERIDOS),
+    ]
     planilla = Planilla(
         id=uuid4(),
         usuario_id=usuario_id,
@@ -87,7 +95,7 @@ def crear(db: Session, usuario_id: UUID, datos: e.PlanillaNueva, ahora: datetime
     _insertar(
         db,
         planilla.id,
-        [e.Concepto(id=uuid4(), tipo=t, nombre=n, montos=[]) for t, n in CONCEPTOS_SUGERIDOS],
+        [e.Concepto(id=uuid4(), tipo=t, nombre=n, montos=[]) for t, n in sugeridos],
     )
     return _confirmar(db, usuario_id, planilla.id)
 

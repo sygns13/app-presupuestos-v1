@@ -24,5 +24,6 @@ services:
     environment:
       ORIGENES_PERMITIDOS: http://localhost:5181
       COOKIE_SEGURA: "false"
+      INGRESOS_SUGERIDOS: Sueldo,Otros ingresos
   web:
     ports: ["127.0.0.1:5181:8080"]

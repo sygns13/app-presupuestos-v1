@@ -18,6 +18,7 @@ services:
       DATABASE_URL: postgresql+psycopg://finanzas_app:${FINANZAS_APP_CLAVE:?}@${PG_HOST:?}:${PG_PUERTO:-5432}/${PG_BD:?}
       ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-true}
+      INGRESOS_SUGERIDOS: ${INGRESOS_SUGERIDOS:-Sueldo,Otros ingresos}
       # Solo se cree en X-Forwarded-For si la conexión viene de una red privada (nginx).
       FORWARDED_ALLOW_IPS: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
     depends_on:

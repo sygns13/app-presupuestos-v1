@@ -34,6 +34,10 @@ export function mesesDelPeriodo(inicio: Mes, cantidad: number): Mes[] {
 
 export const mesCorto = (mes: Mes) => MESES[partesMes(mes).numero - 1]!.slice(0, 3)
 
+/** "enero 2027" */
+export const mesLargo = (mes: Mes) =>
+  `${MESES[partesMes(mes).numero - 1]} ${partesMes(mes).anio}`
+
 /** "nov 2026 – feb 2027" · "ene – dic 2027" · "ene 2027" */
 export function describirPeriodo(inicio: Mes, cantidad: number) {
   const fin = mesesDelPeriodo(inicio, cantidad).at(-1) ?? inicio
