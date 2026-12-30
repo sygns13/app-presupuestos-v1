@@ -106,6 +106,7 @@ Aspecto: sereno, cálido, tipo cuaderno de cuentas moderno. Los números son pro
 | primario | `#1F5F5B` | Botones, foco |
 | ingreso | `#1E7A4C` | Ingresos, balance positivo |
 | egreso | `#B4472E` | Egresos, balance negativo |
+| egreso-claro | `#F2CFC2` | Relleno de las barras de egresos, con contorno `egreso` |
 
 - Tipografía: Figtree alojada localmente; números con `tabular-nums`, alineados a la derecha.
 - Espaciado en múltiplos de 4 px; radio 10 px; sombras mínimas.
@@ -116,14 +117,26 @@ Aspecto: sereno, cálido, tipo cuaderno de cuentas moderno. Los números son pro
 
 Cargando (esqueleto), vacío (explica y ofrece la acción), error (qué pasó y qué hacer), con datos.
 
+Un fallo inesperado muestra un aviso con Recargar; si falla solo el gráfico, la hoja sigue funcionando.
+
 Vacío de Mis planillas: "Aún no tienes planillas. Crea la primera para empezar a anotar."
 
 ## Adaptación
 
 - ≥ 1024 px: tabla completa.
 - 640–1023 px: tabla con desplazamiento horizontal y concepto fijo.
-- < 640 px: un mes a la vez con selector de mes; mismo dato y mismo guardado.
+- < 640 px: un mes a la vez con selector de mes; mismo dato y mismo guardado. Empieza en el mes actual si está en el periodo. Campos a 16 px, para que el teléfono no acerque la página al escribir.
+
+## Gráfico
+
+Plegado al abrir la hoja. Dos paneles con los mismos meses: barras de ingresos y egresos, y debajo la línea de acumulado. Van separados porque el acumulado puede ser mucho mayor y aplastaría las barras.
+
+- Sin depender del color: ingreso, barra llena; egreso, barra clara con contorno. El verde y el terracota solos se confunden en gris y con daltonismo.
+- Los cuatro importes del mes se ven al señalarlo, al tocarlo o con las flechas del teclado. En pantallas angostas van fijos encima, no flotando.
+- Sin importes: explica que falta anotar.
 
 ## Accesibilidad
 
-WCAG 2.2 AA: todo operable con teclado, foco visible, contraste ≥ 4.5:1, etiqueta por celda ("Sueldo, enero 2027"). El signo acompaña siempre al color. Cambios de estado de guardado anunciados con `aria-live="polite"`.
+WCAG 2.2 AA: todo operable con teclado, foco visible, objetivos ≥ 24 px, contraste ≥ 4.5:1, etiqueta por celda ("Sueldo, enero 2027"). El signo acompaña siempre al color. Cambios de estado de guardado anunciados con `aria-live="polite"`.
+
+Al cambiar de pantalla, el foco pasa al contenido y el título de la pestaña dice dónde se está.

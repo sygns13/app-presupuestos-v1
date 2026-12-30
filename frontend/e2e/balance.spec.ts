@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { abrirPlanilla, celda, cifras, entrar, expect, guardado, test } from './ayudas'
+import { accesible, abrirPlanilla, celda, cifras, entrar, expect, guardado, test } from './ayudas'
 
 const resumen = (page: Page) => page.getByRole('region', { name: 'Resumen' })
 const MESES = ['enero', 'febrero', 'marzo']
@@ -29,7 +28,7 @@ test('S4-CA2, CA3 y CA5: el ejemplo de producto, anotado a mano', async ({ page 
   await expect(resumen(page)).toContainText('S/. 9,500.00')
   await expect(resumen(page)).toContainText('S/. 7,250.00')
   await expect(resumen(page)).toContainText('Te quedaS/. 2,250.00')
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
 
   // Todo cambia al escribir, sin recargar.
   await celda(page, 'Vivienda, enero 2027').fill('5000.50')
@@ -67,7 +66,7 @@ test('S4-CA6 y CA7: ampliar conserva; recortar avisa y elimina solo lo de fuera'
   const aviso = page.getByRole('dialog', { name: 'Hay importes fuera del nuevo periodo' })
   await expect(aviso).toContainText('feb 2027')
   await expect(aviso).toContainText('enero 2027 y marzo 2027')
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
   await aviso.getByRole('button', { name: 'Volver' }).click()
   await expect(page.getByLabel('Cantidad de meses')).toHaveValue('1')
   await page.keyboard.press('Escape')

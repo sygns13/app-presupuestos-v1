@@ -10,11 +10,13 @@ type Props = {
   almacen: AlmacenHoja
   concepto: Concepto
   mes: Mes
+  /** Sigue montada para no perder lo que se estaba escribiendo. */
+  oculta: boolean
   alEnfocar: (mes: Mes) => void
   alAbrirDetalle: (conceptoId: string, mes: Mes) => void
 }
 
-export function Celda({ almacen, concepto, mes, alEnfocar, alAbrirDetalle }: Props) {
+export function Celda({ almacen, concepto, mes, oculta, alEnfocar, alAbrirDetalle }: Props) {
   const { lineas, total } = leerCelda(concepto, mes)
   const varias = lineas.length > 1
   const etiqueta = `${concepto.nombre || 'Concepto sin nombre'}, ${mesLargo(mes)}`
@@ -58,7 +60,10 @@ export function Celda({ almacen, concepto, mes, alEnfocar, alAbrirDetalle }: Pro
   const conNota = varias || Boolean(error)
 
   return (
-    <td className="border-borde group focus-within:outline-primario hover:bg-fondo border-t border-l p-0 nth-2:border-l-0 focus-within:outline-2 focus-within:-outline-offset-2">
+    <td
+      hidden={oculta}
+      className="border-borde group focus-within:outline-primario hover:bg-fondo border-t border-l p-0 nth-2:border-l-0 focus-within:outline-2 focus-within:-outline-offset-2"
+    >
       <div className="flex h-12 flex-col">
         <input
           {...entrada}
@@ -73,7 +78,7 @@ export function Celda({ almacen, concepto, mes, alEnfocar, alAbrirDetalle }: Pro
           }}
           onKeyDown={alPulsar}
           onClick={varias ? abrir : undefined}
-          className={`aria-invalid:text-egreso min-h-0 w-full flex-1 scroll-mb-7 bg-transparent px-2.5 text-right tabular-nums outline-none read-only:cursor-pointer ${
+          className={`aria-invalid:text-egreso min-h-0 w-full flex-1 scroll-mb-7 bg-transparent px-2.5 text-right text-base tabular-nums outline-none sm:text-sm read-only:cursor-pointer ${
             conNota ? 'pt-1' : 'group-focus-within:pt-1'
           }`}
         />

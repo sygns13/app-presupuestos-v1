@@ -1,6 +1,14 @@
 name: finanzas
 
+# Sin escritura en disco ni privilegios: solo /tmp, en memoria.
+x-aislado: &aislado
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 x-backend: &backend
+  <<: *aislado
   build: ./backend
   image: finanzas/api:${ETIQUETA:-local}
 
@@ -33,6 +41,7 @@ services:
     restart: unless-stopped
 
   web:
+    <<: *aislado
     build:
       context: .
       dockerfile: frontend/Dockerfile

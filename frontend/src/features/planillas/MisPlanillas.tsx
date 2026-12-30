@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Cargando, ErrorCarga, Esqueleto } from '../../componentes/Avisos'
 import { botonPrimario, colorSaldo, pagina } from '../../componentes/estilos'
 import { Menu } from '../../componentes/Menu'
+import { useTitulo } from '../../componentes/useTitulo'
 import { textoQueda } from '../../dominio/balance'
 import { desdeApi, formatearDinero } from '../../dominio/importe'
 import { describirPeriodo } from '../../dominio/periodo'
@@ -18,6 +19,7 @@ type Abierto =
   | null
 
 export function MisPlanillas() {
+  useTitulo('Mis planillas')
   const planillas = useQuery(consultaPlanillas)
   const duplicar = useDuplicarPlanilla()
   const impresion = useImprimir()
@@ -26,7 +28,7 @@ export function MisPlanillas() {
   const nueva = () => setAbierto({ tipo: 'nueva' })
 
   return (
-    <main className={pagina}>
+    <main tabIndex={-1} className={pagina}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Mis planillas</h1>
         {Boolean(planillas.data?.length) && (

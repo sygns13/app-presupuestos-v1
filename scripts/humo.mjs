@@ -11,6 +11,11 @@ const casos = {
     const r = await pedir('/')
     return r.status === 200 && (await r.text()).includes('<title>Finanzas personales</title>')
   },
+  'cabeceras de seguridad': async () => {
+    const r = await Promise.all(['/', '/api/salud'].map(pedir))
+    return r.every((x) => x.headers.get('content-security-policy')?.includes("default-src 'self'"))
+  },
+  'documentación de la API cerrada': async () => (await pedir('/api/docs')).status === 404,
   'API y BD sanas': async () => {
     const r = await pedir('/api/salud')
     return r.status === 200 && (await r.json()).estado === 'ok'

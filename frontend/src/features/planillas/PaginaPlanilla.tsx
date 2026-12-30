@@ -18,7 +18,7 @@ function Contenido({ id }: { id: string }) {
   if (!planilla && error instanceof ErrorApi && [404, 422].includes(error.estado))
     return <NoEncontrada titulo="No encontramos esta planilla" />
   return (
-    <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6">
+    <main tabIndex={-1} className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6">
       {almacen && planilla ? (
         <Hoja almacen={almacen} planilla={planilla} />
       ) : (

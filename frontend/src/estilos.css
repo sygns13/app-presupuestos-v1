@@ -13,6 +13,7 @@
   --color-primario: #1f5f5b;
   --color-ingreso: #1e7a4c;
   --color-egreso: #b4472e;
+  --color-egreso-claro: #f2cfc2;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --radius-tarjeta: 10px;
 }
@@ -24,6 +25,10 @@
   :focus-visible {
     outline: 2px solid var(--color-primario);
     outline-offset: 2px;
+  }
+  /* Recibe el foco al cambiar de pantalla; no es un control. */
+  main:focus-visible {
+    outline: none;
   }
 }
 

@@ -4,10 +4,12 @@ import { useForm } from 'react-hook-form'
 import { Navigate, useLocation } from 'react-router'
 import { botonPrimario, campoTexto } from '../../componentes/estilos'
 import { PantallaCentrada } from '../../componentes/PantallaCentrada'
+import { useTitulo } from '../../componentes/useTitulo'
 import { EsperaSesion } from './EsperaSesion'
 import { consultaSesion, useEntrar, type Credenciales } from './sesion'
 
 export function PaginaLogin() {
+  useTitulo('Entrar')
   const { data, error } = useQuery(consultaSesion)
   // `state` lo pone la propia app; una URL externa no puede fijarlo.
   const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/'

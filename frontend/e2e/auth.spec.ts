@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
-import { entrar, expect, test } from './ayudas'
+import { accesible, entrar, expect, test } from './ayudas'
 
 test('S1-CA1 y CA4: entrar, recargar y salir', async ({ page, cuenta }) => {
   await page.goto('/')
@@ -12,7 +11,7 @@ test('S1-CA1 y CA4: entrar, recargar y salir', async ({ page, cuenta }) => {
 
   await page.getByRole('button', { name: cuenta.nombre }).click()
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(page).toHaveURL('/login')
 

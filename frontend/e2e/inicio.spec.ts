@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { accesible, expect, test } from './ayudas'
 
 test('S0-CA2: la web abre, llega a la API y no da errores', async ({ page }) => {
   const errores: string[] = []
@@ -19,5 +18,5 @@ test('la pantalla de acceso cumple accesibilidad', async ({ page }) => {
   await page.goto('/login')
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page.getByText('Escribe tu usuario.')).toBeVisible()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
 })

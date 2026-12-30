@@ -18,8 +18,12 @@ type Props = {
   alImprimir: () => void
   /** Guardando antes de abrir la impresión. */
   esperando: boolean
+  conGrafico: boolean
+  alAlternarGrafico: () => void
 }
 
+const botonBarra =
+  'border-borde-campo bg-superficie hover:bg-fondo h-9 rounded-lg border px-3.5 text-sm font-medium disabled:opacity-60'
 const botonLapiz = 'hover:bg-borde/50 text-texto-suave size-9 shrink-0 rounded-lg'
 
 export function CabeceraHoja({
@@ -30,20 +34,29 @@ export function CabeceraHoja({
   alCambiarPeriodo,
   alImprimir,
   esperando,
+  conGrafico,
+  alAlternarGrafico,
 }: Props) {
   const { hoja, meses } = foto
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <Volver />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {/* En pantallas angostas va en su propia línea: su texto cambia y movería lo demás. */}
+        <div className="max-sm:order-last max-sm:w-full sm:ml-auto">
           <EstadoGuardado almacen={almacen} foto={foto} />
+        </div>
+        <div className="flex gap-2">
           <button
             type="button"
-            onClick={alImprimir}
-            disabled={esperando}
-            className="border-borde-campo bg-superficie hover:bg-fondo h-9 rounded-lg border px-3.5 text-sm font-medium disabled:opacity-60"
+            onClick={alAlternarGrafico}
+            aria-expanded={conGrafico}
+            aria-controls="grafico"
+            className={botonBarra}
           >
+            {conGrafico ? 'Ocultar gráfico' : 'Ver gráfico'}
+          </button>
+          <button type="button" onClick={alImprimir} disabled={esperando} className={botonBarra}>
             Imprimir
           </button>
         </div>

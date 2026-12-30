@@ -1,0 +1,7 @@
+# Solo para probar desde el teléfono, en la red local y sin HTTPS. Ver README.
+services:
+  api:
+    environment:
+      ORIGENES_PERMITIDOS: http://localhost:5180,http://127.0.0.1:5180,http://${IP_RED:?}:5180
+  web:
+    ports: ["${IP_RED:?}:5180:8080"]

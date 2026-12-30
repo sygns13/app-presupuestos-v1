@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { crearUsuario, entrar, expect, test } from './ayudas'
+import { accesible, cabeAlAncho, crearUsuario, entrar, expect, test } from './ayudas'
 
 async function crear(page: Page, nombre: string) {
   await page.getByRole('button', { name: 'Nueva planilla' }).click()
@@ -13,9 +12,6 @@ async function elegir(page: Page, planilla: string, accion: string) {
   await page.getByRole('button', { name: `Acciones de ${planilla}`, exact: true }).click()
   await page.getByRole('button', { name: accion, exact: true }).click()
 }
-
-const accesible = async (page: Page) =>
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
 test.beforeEach(async ({ page, cuenta }) => {
   await page.goto('/')
@@ -87,8 +83,7 @@ test('S2-CA7: otra persona no ve ni abre la planilla', async ({ page, browser })
 test('en móvil no hay desplazamiento horizontal', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })
   await crear(page, `Nombre-larguísimo-sin-espacios-${'x'.repeat(60)}`)
-  const cabe = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+  const cabe = () => cabeAlAncho(page)
   expect(await cabe()).toBe(true)
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 2 })).toBeVisible()

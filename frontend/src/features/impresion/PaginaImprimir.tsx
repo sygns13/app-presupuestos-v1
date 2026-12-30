@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ErrorApi } from '../../api/cliente'
 import { NoEncontrada } from '../../app/NoEncontrada'
 import { Cargando, ErrorCarga, Esqueleto } from '../../componentes/Avisos'
 import { botonPrimario } from '../../componentes/estilos'
+import { useTitulo } from '../../componentes/useTitulo'
 import { Volver } from '../../componentes/Volver'
 import { describirPeriodo } from '../../dominio/periodo'
 import { consultaSesion } from '../auth/sesion'
@@ -19,7 +20,7 @@ export function PaginaImprimir() {
   if (error instanceof ErrorApi && [404, 422].includes(error.estado))
     return <NoEncontrada titulo="No encontramos esta planilla" />
   return (
-    <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6 print:max-w-none print:p-0">
+    <main tabIndex={-1} className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6 print:max-w-none print:p-0">
       {/* Se espera a leerla de nuevo: lo guardado en caché puede ser antiguo. */}
       {data && isFetchedAfterMount && !error ? (
         <Vista planilla={data} />
@@ -52,13 +53,7 @@ function Vista({ planilla }: { planilla: Planilla }) {
 
   // El navegador propone el título como nombre del PDF.
   const titulo = `${planilla.nombre} - ${describirPeriodo(planilla.mes_inicio, planilla.num_meses)}`
-  useEffect(() => {
-    const anterior = document.title
-    document.title = titulo
-    return () => {
-      document.title = anterior
-    }
-  }, [titulo])
+  useTitulo(titulo, { solo: true })
 
   return (
     <>

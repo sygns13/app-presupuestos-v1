@@ -33,6 +33,8 @@ type Props = {
   almacen: AlmacenHoja
   conceptos: Concepto[]
   meses: Mes[]
+  /** En pantallas angostas, el único mes que se ve; null = todos. */
+  mesVisible: Mes | null
   balance: Balance
   acciones: AccionesFila
 }
@@ -40,7 +42,15 @@ type Props = {
 /** Columna Concepto: no se desplaza. */
 const fija = 'sticky left-0 z-10 border-r'
 
-export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Props) {
+export function TablaHoja({
+  almacen,
+  conceptos,
+  meses,
+  mesVisible,
+  balance,
+  acciones,
+}: Props) {
+  const unMes = mesVisible !== null
   const tabla = useRef<HTMLTableElement>(null)
   const [nuevo, setNuevo] = useState<string | null>(null)
   const lleno = conceptos.length >= MAX_CONCEPTOS
@@ -68,6 +78,8 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
     }),
     [acciones],
   )
+
+  const visibles = { meses, mesVisible }
 
   function agregar(tipo: Tipo) {
     if (lleno) return
@@ -116,12 +128,17 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
                 Concepto
               </th>
               {meses.map((m) => (
-                <th key={m} scope="col" className="min-w-33 px-2.5 text-right">
+                <th
+                  key={m}
+                  scope="col"
+                  hidden={unMes && m !== mesVisible}
+                  className="min-w-33 px-2.5 text-right"
+                >
                   <span className="capitalize">{mesCorto(m)}</span>{' '}
                   <span className="text-texto-suave font-normal">{partesMes(m).anio}</span>
                 </th>
               ))}
-              <th scope="col" className="min-w-36 px-3 text-right">
+              <th scope="col" hidden={unMes} className="min-w-36 px-3 text-right">
                 Total
               </th>
               <th scope="col" className="w-12">
@@ -150,12 +167,23 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
                       almacen={almacen}
                       concepto={c}
                       meses={meses}
+                      mesVisible={mesVisible}
                       acciones={deFila}
                       primera={i === 0}
                       ultima={i === filas.length - 1}
                       enfocar={c.id === nuevo}
                     />
                   ))}
+                  {filas.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={meses.length + 3}
+                        className="border-borde text-texto-suave border-t px-4 pt-3"
+                      >
+                        <span className="sticky left-4">Aún no hay {titulo.toLowerCase()}.</span>
+                      </td>
+                    </tr>
+                  )}
                   <tr>
                     <td colSpan={meses.length + 3} className="border-borde border-t p-0">
                       <button
@@ -170,6 +198,7 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
                     </td>
                   </tr>
                   <FilaTotal
+                    {...visibles}
                     nombre={`Total ${titulo.toLowerCase()}`}
                     valores={ingreso ? balance.ingresos : balance.egresos}
                     total={ingreso ? balance.totalIngresos : balance.totalEgresos}
@@ -180,6 +209,7 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
           })}
           <tfoot className="sticky bottom-0 z-20">
             <FilaTotal
+              {...visibles}
               nombre="Balance"
               valores={balance.balance}
               total={balance.totalBalance}
@@ -187,6 +217,7 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
               className="*:border-borde *:border-t-borde-campo *:bg-fondo *:py-2.5"
             />
             <FilaTotal
+              {...visibles}
               nombre="Acumulado"
               valores={balance.acumulado}
               total={balance.teQueda}
@@ -201,6 +232,8 @@ export function TablaHoja({ almacen, conceptos, meses, balance, acciones }: Prop
 }
 
 type PropsTotal = {
+  meses: Mes[]
+  mesVisible: Mes | null
   nombre: string
   valores: number[]
   total: number
@@ -208,7 +241,15 @@ type PropsTotal = {
   className: string
 }
 
-function FilaTotal({ nombre, valores, total, conColor = false, className }: PropsTotal) {
+function FilaTotal({
+  meses,
+  mesVisible,
+  nombre,
+  valores,
+  total,
+  conColor = false,
+  className,
+}: PropsTotal) {
   const color = (v: number) => (conColor ? colorSaldo(v) : '')
   return (
     <tr className={`font-semibold tabular-nums *:border-t *:text-right ${className}`}>
@@ -216,11 +257,17 @@ function FilaTotal({ nombre, valores, total, conColor = false, className }: Prop
         {nombre}
       </th>
       {valores.map((v, i) => (
-        <td key={i} className={`px-2.5 ${color(v)}`}>
+        <td
+          key={meses[i]}
+          hidden={mesVisible !== null && meses[i] !== mesVisible}
+          className={`px-2.5 ${color(v)}`}
+        >
           {formatearImporte(v)}
         </td>
       ))}
-      <td className={`px-3 ${color(total)}`}>{formatearImporte(total)}</td>
+      <td hidden={mesVisible !== null} className={`px-3 ${color(total)}`}>
+        {formatearImporte(total)}
+      </td>
       <td />
     </tr>
   )
@@ -230,6 +277,7 @@ type PropsFila = {
   almacen: AlmacenHoja
   concepto: Concepto
   meses: Mes[]
+  mesVisible: Mes | null
   acciones: AccionesFila
   primera: boolean
   ultima: boolean
@@ -241,6 +289,7 @@ const Fila = memo(function Fila({
   almacen,
   concepto,
   meses,
+  mesVisible,
   acciones,
   primera,
   ultima,
@@ -248,7 +297,12 @@ const Fila = memo(function Fila({
 }: PropsFila) {
   const [activo, setActivo] = useState<Mes | null>(null)
   const copiable = (m: Mes) => m !== meses.at(-1) && leerCelda(concepto, m).lineas.length > 0
-  const aCopiar = activo && copiable(activo) ? activo : meses.find(copiable)
+  // Con un solo mes a la vista, se copia ese.
+  const aCopiar = mesVisible
+    ? [mesVisible].find(copiable)
+    : activo && copiable(activo)
+      ? activo
+      : meses.find(copiable)
   const mover = (paso: -1 | 1) => almacen.cambiar((h) => moverConcepto(h, concepto.id, paso))
   const total = totalConcepto(concepto)
 
@@ -263,11 +317,15 @@ const Fila = memo(function Fila({
           almacen={almacen}
           concepto={concepto}
           mes={m}
+          oculta={mesVisible !== null && m !== mesVisible}
           alEnfocar={setActivo}
           alAbrirDetalle={acciones.abrirDetalle}
         />
       ))}
-      <td className="border-borde border-t border-l px-3 text-right font-medium tabular-nums">
+      <td
+        hidden={mesVisible !== null}
+        className="border-borde border-t border-l px-3 text-right font-medium tabular-nums"
+      >
         {formatearImporte(total)}
       </td>
       <td className="border-borde border-t px-1">

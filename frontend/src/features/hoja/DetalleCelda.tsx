@@ -127,7 +127,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
 
   const total = filas.reduce((s, f) => s + (f.valida?.centimos ?? 0), 0)
   const campo =
-    'rounded-lg border border-borde-campo bg-superficie h-10 w-full min-w-0 px-2.5 text-sm aria-invalid:border-egreso'
+    'rounded-lg border border-borde-campo bg-superficie h-10 w-full min-w-0 px-2.5 text-base sm:text-sm aria-invalid:border-egreso'
 
   return (
     <Dialogo
@@ -138,13 +138,13 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
       <div ref={cuerpo} className="mt-5">
         <div
           aria-hidden="true"
-          className="text-texto-suave grid grid-cols-[7rem_1fr_7.5rem_2.25rem] gap-2 pb-1.5 text-sm"
+          className="text-texto-suave hidden grid-cols-[7rem_1fr_7.5rem_2.25rem] gap-2 pb-1.5 text-sm sm:grid"
         >
           <span>Fecha</span>
           <span>Detalle (opcional)</span>
           <span className="text-right">Importe</span>
         </div>
-        <ul className="-m-1 max-h-[45dvh] space-y-2 overflow-y-auto p-1">
+        <ul className="-m-1 max-h-[45dvh] space-y-4 sm:space-y-2 overflow-y-auto p-1">
           {filas.map((f, i) => {
             const errores = revisadas.has(f.id) ? revisar(f, mes).errores : {}
             const mensajes = Object.values(errores)
@@ -162,7 +162,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
                 onBlur={(e) => alSalir(e, f)}
                 onKeyDown={(e) => alPulsar(e, i)}
               >
-                <div className="grid grid-cols-[7rem_1fr_7.5rem_2.25rem] gap-2">
+                <div className="grid grid-cols-[7.5rem_1fr] gap-2 sm:grid-cols-[7rem_1fr_7.5rem_2.25rem]">
                   <input
                     {...comun}
                     name="fecha"
@@ -177,6 +177,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
                     {...comun}
                     name="detalle"
                     aria-label={`Detalle, línea ${i + 1}`}
+                    placeholder="Detalle"
                     maxLength={200}
                     value={f.detalle}
                     onChange={(e) => editar(f.id, { detalle: e.target.value })}
@@ -186,6 +187,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
                     {...(i === 0 ? { 'data-foco': true } : {})}
                     name="importe"
                     aria-label={`Importe, línea ${i + 1}`}
+                    placeholder="0.00"
                     aria-invalid={Boolean(errores.importe)}
                     inputMode="decimal"
                     className={`${campo} text-right tabular-nums`}
@@ -197,7 +199,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
                     type="button"
                     onClick={() => quitar(i)}
                     aria-label={`Quitar línea ${i + 1}`}
-                    className="hover:bg-fondo text-texto-suave rounded-lg"
+                    className="hover:bg-fondo text-texto-suave size-10 justify-self-end rounded-lg sm:w-full"
                   >
                     ✕
                   </button>

@@ -5,9 +5,12 @@ import {
   quitarConcepto,
   reemplazarMeses,
 } from '../../dominio/hoja'
+import { useMovil } from '../../componentes/useMovil'
+import { useTitulo } from '../../componentes/useTitulo'
 import { calcularBalance } from '../../dominio/balance'
 import { mesDe } from '../../dominio/fecha'
-import { mesLargo, type Mes } from '../../dominio/periodo'
+import { mesActual, mesLargo, type Mes } from '../../dominio/periodo'
+import { SeccionGrafico } from '../grafico/SeccionGrafico'
 import { useImprimir } from '../impresion/useImprimir'
 import type { Planilla } from '../planillas/api'
 import type { AlmacenHoja } from './almacen'
@@ -15,6 +18,7 @@ import { AvisoDeshacer } from './AvisoDeshacer'
 import { CabeceraHoja } from './CabeceraHoja'
 import { CambiarPeriodo } from './CambiarPeriodo'
 import { DetalleCelda } from './DetalleCelda'
+import { SelectorMes } from './SelectorMes'
 import { TablaHoja, type AccionesFila } from './TablaHoja'
 
 /** `meses`: el periodo al avisar. Si cambia, deshacer podría traer importes de fuera. */
@@ -35,6 +39,11 @@ export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
   useEffect(() => {
     if (errorImprimir && !sinGuardar) olvidarError()
   }, [errorImprimir, sinGuardar, olvidarError])
+  useTitulo(foto.hoja.nombre)
+  const [conGrafico, setConGrafico] = useState(false)
+  const [elegido, setElegido] = useState<Mes | null>(null)
+  const candidatos = [elegido, mesActual(), meses[0]!]
+  const mesVisible = useMovil() ? candidatos.find((m) => m && meses.includes(m))! : null
   const [cambiaPeriodo, setCambiaPeriodo] = useState(false)
   const [abierta, setAbierta] = useState<{ conceptoId: string; mes: Mes } | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
@@ -78,6 +87,8 @@ export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
         alCambiarPeriodo={() => setCambiaPeriodo(true)}
         alImprimir={() => imprimir(id)}
         esperando={guardando}
+        conGrafico={conGrafico}
+        alAlternarGrafico={() => setConGrafico(!conGrafico)}
       />
       {/* Altura reservada: si el aviso moviera la tabla, el clic que lo provoca fallaría. */}
       <div className="my-2 min-h-10 sm:min-h-5">
@@ -87,10 +98,15 @@ export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
           {foto.avisos.length > 1 && ` (y ${foto.avisos.length - 1} más)`}
         </p>
       </div>
+      {conGrafico && (
+        <SeccionGrafico id="grafico" balance={balance} meses={meses} moneda={moneda} />
+      )}
+      {mesVisible && <SelectorMes meses={meses} mes={mesVisible} alElegir={setElegido} />}
       <TablaHoja
         almacen={almacen}
         conceptos={conceptos}
         meses={meses}
+        mesVisible={mesVisible}
         balance={balance}
         acciones={acciones}
       />

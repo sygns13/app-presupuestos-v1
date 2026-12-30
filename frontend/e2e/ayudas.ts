@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { expect, test as base, type Page } from '@playwright/test'
@@ -80,7 +81,39 @@ export const guardado = (page: Page) =>
 export const cifras = (page: Page, fila: string) =>
   page.getByRole('row', { name: new RegExp(`^${fila}`) }).getByRole('cell')
 
-export const test = base.extend<{ cuenta: Cuenta }>({
+/**
+ * Sin fallos de accesibilidad, incluido el tamaño mínimo de lo que se pulsa.
+ * Un menú abierto tapa a propósito lo que tiene debajo: ahí el tamaño se mide solo en el menú.
+ */
+export async function accesible(page: Page) {
+  const menu = '[popover]:popover-open'
+  const conMenu = (await page.locator(menu).count()) > 0
+  const reglas = { rules: { 'target-size': { enabled: !conMenu } } }
+  const { violations } = await new AxeBuilder({ page }).options(reglas).analyze()
+  if (conMenu) {
+    const enMenu = new AxeBuilder({ page }).include(menu).withRules('target-size')
+    violations.push(...(await enMenu.analyze()).violations)
+  }
+  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html.slice(0, 160))])).toEqual([])
+}
+
+export const cabeAlAncho = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+export const test = base.extend<{ cuenta: Cuenta; sinFallos: void }>({
+  // En todas las pruebas: ni errores de la app ni nada bloqueado por la CSP.
+  sinFallos: [
+    async ({ context }, usar) => {
+      const fallos: string[] = []
+      context.on('weberror', (e) => fallos.push(e.error().message))
+      context.on('console', (m) => {
+        if (m.text().includes('Content Security Policy')) fallos.push(m.text())
+      })
+      await usar()
+      expect(fallos).toEqual([])
+    },
+    { auto: true },
+  ],
   // eslint-disable-next-line no-empty-pattern
   cuenta: async ({}, usar) => usar(crearUsuario()),
 })

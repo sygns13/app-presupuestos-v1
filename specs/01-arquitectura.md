@@ -18,12 +18,14 @@ Versiones consultadas en npm/PyPI el 2026-12-30. S0 las fija en los lockfiles tr
 | Estado servidor | TanStack Query 5.109 |
 | Formularios | React Hook Form 7.94 + Zod 4.6 |
 | Estilos | Tailwind CSS 4.3 |
-| Gráfico | Recharts 3.11 (solo S6) |
+| Gráfico | SVG propio, en un archivo aparte |
 | Backend | Python 3.13, FastAPI 0.170, Pydantic 2, Uvicorn 0.58 |
 | Datos | SQLAlchemy 2.1 (síncrono), psycopg 3.3, Alembic 1.20 |
 | Contraseñas | argon2-cffi 25.1 (Argon2id) |
 | BD | PostgreSQL ≥ 15. Local: 15.7, la del contenedor `microservicio-postgres15` existente |
 | Tests | pytest, Vitest, Testing Library, Playwright, axe |
+
+**Gráfico propio y no Recharts:** son dos paneles sencillos; evita una dependencia grande y permite leerlo con teclado.
 
 TypeScript 5.9 y no 7: `openapi-typescript` 7.13 pide `^5` y `typescript-eslint` 8.79 pide `<6.1`.
 
@@ -147,8 +149,9 @@ Prefijo `/api`. Errores: `{"codigo": "...", "mensaje": "...", "campos": {...}}`,
 - Toda consulta de planilla filtra por `usuario_id` de la sesión. Planilla ajena → 404, no 403.
 - Login: 5 fallos por usuario+IP en 15 min → 429. Mismo mensaje y tiempo similar exista o no el usuario.
 - Contraseña: mínimo 12 caracteres.
-- nginx: CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`.
-- Contenedores sin root. Secretos solo en `.env` (ignorado por git).
+- nginx (`infra/nginx/seguridad.conf`), en web, recursos y API: CSP con `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. HSTS lo pone quien termina HTTPS.
+- La API responde `Cache-Control: no-store`. Su documentación no se publica: solo en el puerto local de `api`.
+- Contenedores sin root, sin privilegios y con disco de solo lectura (`/tmp` en memoria). Secretos solo en `.env` (ignorado por git).
 - Logs sin contraseñas, tokens ni importes.
 
 ## Roles de BD

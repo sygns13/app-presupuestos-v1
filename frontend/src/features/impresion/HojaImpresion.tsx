@@ -36,7 +36,13 @@ export function HojaImpresion({ planilla, usuario, conVacias, conDetalle }: Prop
   const conceptos = conVacias ? hoja.conceptos : hoja.conceptos.filter((c) => c.lineas.length > 0)
 
   return (
-    <div className="overflow-x-auto print:overflow-visible">
+    // En pantallas angostas se desplaza de lado: con foco, también con el teclado.
+    <div
+      role="region"
+      aria-label="Vista previa"
+      tabIndex={0}
+      className="overflow-x-auto print:overflow-visible print:outline-none"
+    >
       <style>{`@page { size: A4 ${horizontal ? 'landscape' : 'portrait'}; margin: ${MARGEN_MM}mm }`}</style>
       <article
         style={{ width: `${ancho}pt`, padding: `${MARGEN_MM}mm`, fontSize: `${letra}pt` }}
@@ -53,6 +59,9 @@ export function HojaImpresion({ planilla, usuario, conVacias, conDetalle }: Prop
             {usuario} · Impreso el {formatearFecha(fechaDeHoy())}
           </p>
         </header>
+        {conceptos.length === 0 && (
+          <p className="mb-3">Esta planilla aún no tiene importes anotados.</p>
+        )}
         {bloques.map((bloque, i) => (
           <div key={bloque[0]} className={i ? 'mt-8 break-before-page print:mt-0' : ''}>
             <TablaImpresion

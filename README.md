@@ -13,7 +13,7 @@ node scripts/preparar.mjs
 docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait
 ```
 
-Abrir http://localhost:5180. La API queda en http://localhost:8010/api/docs.
+Abrir http://localhost:5180. La documentación de la API está en http://localhost:8010/api/docs, solo en esta máquina.
 
 `preparar.mjs` crea `.env` y el esquema `finanzas` dentro del PostgreSQL indicado en `.env`. Se puede repetir.
 
@@ -25,7 +25,20 @@ docker compose -f compose.yaml -f compose.local.yaml exec api python -m app.cli 
 
 `cambiar-clave --username ana` genera otra y cierra sus sesiones.
 
-Detener: `docker compose -f compose.yaml -f compose.local.yaml down`. Los datos quedan en PostgreSQL.
+## Probar desde el teléfono
+
+Con el teléfono en la misma red wifi y la IP de esta máquina (`ipconfig`):
+
+```
+$env:IP_RED = "192.168.1.10"      # PowerShell
+docker compose -f compose.yaml -f compose.local.yaml -f compose.red.yaml up -d --wait
+```
+
+Abrir `http://IP:5180` en el teléfono. Va sin HTTPS: úsalo solo en una red de confianza y, al terminar, repite el comando de arranque normal para cerrarlo.
+
+## Detener
+
+`docker compose -f compose.yaml -f compose.local.yaml down`. Los datos quedan en PostgreSQL.
 
 ## Desarrollo
 

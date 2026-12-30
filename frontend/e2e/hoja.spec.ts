@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Locator, Page } from '@playwright/test'
-import {
+import { accesible,
   abrirPlanilla,
   celda,
   cifras,
@@ -40,7 +39,7 @@ test('S3-CA1: anotar en tres meses, guardar y recargar', async ({ page }) => {
   await expect(celda(page, 'Sueldo, enero 2027')).toHaveValue('3,000.00')
   await expect(celda(page, 'Sueldo, febrero 2027')).toHaveValue('3,000.50')
   await expect(celda(page, 'Otros ingresos, marzo 2027')).toHaveValue('0.75')
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
 })
 
 test('S3-CA3: solo con teclado', async ({ page }) => {
@@ -197,7 +196,7 @@ test('S3-CA13: varias líneas el mismo día y otra en otro día', async ({ page 
   await page.getByLabel('Fecha, línea 3').fill('31/01/2027')
   await page.getByLabel('Importe, línea 3').fill('1500')
   await expect(page.getByText('Total S/. 3,200.00')).toBeVisible()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
   await page.getByRole('button', { name: 'Listo' }).click()
   await expect(enero).toBeFocused()
   await expect(enero).toHaveValue('3,200.00')

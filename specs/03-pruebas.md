@@ -18,6 +18,7 @@
 - Los E2E crean sus propios datos y usuario; no dependen del orden.
 - Los E2E y tests de integración usan un PostgreSQL desechable (`compose.test.yaml`, BD `finanzas_test`), nunca el PostgreSQL de uso diario. El arranque aborta si el nombre de la BD no termina en `_test`.
 - Sin esperas fijas en E2E: esperar por estado visible.
+- Todos los E2E fallan si la app lanza un error o la CSP bloquea algo.
 - Un test inestable se arregla; no se reintenta hasta que pase ni se omite.
 
 ## Puerta de calidad
@@ -26,8 +27,8 @@
 
 | Paso | Comprobaciones, en paralelo |
 |---|---|
-| 1 | ruff · mypy · pytest unidad · ESLint · tsc · Vitest · contrato OpenAPI |
-| 2 | pytest integración (una BD `_test` por proceso) · build de imágenes |
+| 1 | ruff · mypy · pytest unidad · ESLint · tsc · Vitest · contrato OpenAPI · peso del JS inicial |
+| 2 | pytest integración (una BD `_test` por proceso) · build de imágenes · `npm audit` y `uv audit` de producción |
 | 3 | Playwright + axe contra las imágenes construidas |
 
 - Muestra un resumen por comprobación y la salida completa solo de las que fallan.

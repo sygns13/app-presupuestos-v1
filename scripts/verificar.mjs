@@ -41,6 +41,7 @@ const pasos = {
       eslint: js('eslint/bin/eslint.js', '.', '--max-warnings', '0'),
       tsc: js('typescript/bin/tsc', '--noEmit'),
       vitest: js('vitest/vitest.mjs', 'run'),
+      'peso del JS': ['node', ['scripts/peso.mjs'], front],
       contrato: ['node', ['scripts/contrato.mjs', '--comprobar'], raiz],
     }),
   2: async () => {
@@ -50,6 +51,9 @@ const pasos = {
       (await enParalelo({
         'pytest integración': py('pytest', 'tests/integration'),
         'imágenes Docker': compose('build'),
+        // Vulnerabilidades altas o críticas en lo que llega a producción.
+        'npm audit': ['npm audit --omit=dev --audit-level=high', [], front, { shell: true }],
+        'uv audit': ['uv', ['audit', '--frozen', '--no-dev'], back],
       }))
     )
   },
@@ -64,10 +68,15 @@ const pasos = {
   },
 }
 
-function ejecutar([cmd, args, cwd]) {
+function ejecutar([cmd, args, cwd, opciones]) {
   return new Promise((resolver) => {
     let salida = ''
-    const p = spawn(cmd, args, { cwd, env: { ...process.env, ...envTest }, windowsHide: true })
+    const p = spawn(cmd, args, {
+      cwd,
+      env: { ...process.env, ...envTest },
+      windowsHide: true,
+      ...opciones,
+    })
     p.stdout.on('data', (d) => (salida += d))
     p.stderr.on('data', (d) => (salida += d))
     p.on('error', (e) => resolver({ codigo: 1, salida: String(e) }))

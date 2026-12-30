@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import {
+import { accesible,
   abrirPlanilla,
   celda,
   cifras,
@@ -73,7 +72,7 @@ test('S5-CA1, CA4 y CA5: lo recién escrito sale impreso, igual que en la hoja y
   await page.getByRole('button', { name: 'Imprimir' }).click()
   await expect(page).toHaveURL(/\/imprimir$/)
   await expect(page).toHaveTitle('Casa - ene – mar 2027')
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
 
   const paginas = await imprimir(page)
   expect(paginas).toHaveLength(1)
@@ -170,7 +169,7 @@ test('S5-CA8: el detalle por fecha suma lo mismo que los totales', async ({ page
   ]
   await abrirImpresion(page, await crearPlanilla(page, { conceptos }))
   await page.getByLabel('Incluir detalle por fecha').check()
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await accesible(page)
   const paginas = await imprimir(page)
   revisarPapel(paginas)
   const filas = textos(paginas).flat()
@@ -212,7 +211,7 @@ test('desde Mis planillas se imprime y se vuelve a la hoja', async ({ page }) =>
   await expect(page.getByRole('article')).toContainText('Casa')
   await page.getByRole('link', { name: '← Volver a la hoja' }).click()
   await expect(page.getByLabel('Saldo inicial')).toBeVisible()
-  await expect(page).toHaveTitle('Finanzas personales')
+  await expect(page).toHaveTitle('Casa · Finanzas personales')
 })
 
 test('S5-CA6: la impresión de otra persona no se abre', async ({ page, browser }) => {
