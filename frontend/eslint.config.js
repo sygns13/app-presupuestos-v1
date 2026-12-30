@@ -16,4 +16,11 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/dominio/zod.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { name: 'zod', message: 'Usa src/dominio/zod.ts.' }],
+    },
+  },
 )

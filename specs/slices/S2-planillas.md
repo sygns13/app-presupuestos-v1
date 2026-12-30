@@ -19,7 +19,7 @@
 | Nombre | 1–100 caracteres, sin espacios extremos | "Presupuesto {año}" |
 | Mes de inicio | Mes y año | Mes actual |
 | Cantidad de meses | 1–12 | 12 |
-| Moneda | Código ISO de una lista corta | `PEN` |
+| Moneda | `PEN`, `USD` o `EUR` | `PEN` |
 | Saldo inicial | Importe, admite negativo | 0 |
 
 Al crear → abre la planilla con conceptos sugeridos y sin importes. Ingresos: Sueldo, Otros ingresos. Egresos: Vivienda, Alimentación, Transporte, Servicios, Salud, Otros gastos.
@@ -32,6 +32,7 @@ En S2 la ruta `/planillas/:id` muestra solo cabecera y conceptos en lectura.
 - Duplicar copia todo con IDs nuevos; nombre "{nombre} (copia)", recortado a 100 caracteres.
 - Eliminar pide confirmación mostrando el nombre. Es definitivo.
 - Los nombres repetidos están permitidos.
+- El PUT ya cumple todo el contrato de [S3](S3-hoja-ingresos.md#contrato-del-put), con sus tests de backend.
 
 ## Criterios de aceptación
 

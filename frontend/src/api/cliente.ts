@@ -31,7 +31,7 @@ export async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T>
   return (r.status === 204 ? undefined : await r.json()) as T
 }
 
-export const enviar = <T>(metodo: 'POST' | 'PUT', ruta: string, cuerpo?: unknown) =>
+export const enviar = <T>(metodo: 'POST' | 'PUT' | 'DELETE', ruta: string, cuerpo?: unknown) =>
   pedir<T>(ruta, {
     method: metodo,
     headers: { 'Content-Type': 'application/json' },

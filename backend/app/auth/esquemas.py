@@ -1,10 +1,17 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
+
+from app.tipos import limpiar_espacios, sin_control
 
 
 class Credenciales(BaseModel):
-    username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+    username: Annotated[
+        str,
+        BeforeValidator(limpiar_espacios),
+        StringConstraints(min_length=1, max_length=50),
+        AfterValidator(sin_control),
+    ]
     # Sin recortar espacios: forman parte de la contraseña.
     password: Annotated[str, StringConstraints(min_length=1, max_length=200)]
 

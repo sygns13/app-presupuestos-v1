@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,18 +19,33 @@ class ErrorRespuesta(BaseModel):
 
 
 class ErrorApi(Exception):
-    def __init__(self, estado: int, codigo: str, mensaje: str) -> None:
+    def __init__(
+        self, estado: int, codigo: str, mensaje: str, campos: dict[str, str] | None = None
+    ) -> None:
         super().__init__(mensaje)
         self.estado = estado
         self.codigo = codigo
         self.mensaje = mensaje
+        self.campos = campos
 
 
 MENSAJES_CAMPO = {
     "missing": "Es obligatorio.",
     "string_too_short": "Es demasiado corto.",
     "string_too_long": "Es demasiado largo.",
+    "too_short": "Es demasiado corto.",
+    "too_long": "Es demasiado largo.",
+    "greater_than": "Debe ser mayor.",
+    "greater_than_equal": "Debe ser mayor.",
+    "less_than_equal": "Debe ser menor.",
 }
+
+
+def _mensaje_campo(error: dict[str, Any]) -> str:
+    # "regla": validaciones propias, con el mensaje ya en español (app/tipos.py).
+    if error["type"] == "regla":
+        return str(error["msg"])
+    return MENSAJES_CAMPO.get(error["type"], "No es válido.")
 
 
 def _responder(
@@ -42,13 +58,13 @@ def _responder(
 def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(ErrorApi)
     def error_api(_: Request, exc: ErrorApi) -> JSONResponse:
-        return _responder(exc.estado, exc.codigo, exc.mensaje)
+        return _responder(exc.estado, exc.codigo, exc.mensaje, exc.campos)
 
     @app.exception_handler(RequestValidationError)
     def datos_invalidos(_: Request, exc: RequestValidationError) -> JSONResponse:
         # No se devuelve el valor recibido: puede ser una contraseña.
         campos = {
-            ".".join(str(p) for p in e["loc"][1:]): MENSAJES_CAMPO.get(e["type"], "No es válido.")
+            ".".join(str(p) for p in e["loc"][1:]) or "general": _mensaje_campo(e)
             for e in exc.errors()
         }
         return _responder(422, "DATOS_INVALIDOS", "Revisa los datos enviados.", campos)

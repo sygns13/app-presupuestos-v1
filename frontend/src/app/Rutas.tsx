@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 import { PaginaLogin } from '../features/auth/PaginaLogin'
 import { RutaPrivada } from '../features/auth/RutaPrivada'
 import { MisPlanillas } from '../features/planillas/MisPlanillas'
+import { PaginaPlanilla } from '../features/planillas/PaginaPlanilla'
 import { NoEncontrada } from './NoEncontrada'
 
 export function Rutas() {
@@ -10,6 +11,7 @@ export function Rutas() {
       <Route path="/login" element={<PaginaLogin />} />
       <Route element={<RutaPrivada />}>
         <Route index element={<MisPlanillas />} />
+        <Route path="planillas/:id" element={<PaginaPlanilla />} />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
     </Routes>

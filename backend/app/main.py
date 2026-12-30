@@ -9,6 +9,7 @@ from app.auth.dependencias import usuario_actual
 from app.auth.limitador import Limitador
 from app.db import obtener_engine
 from app.errores import ErrorRespuesta, registrar_manejadores
+from app.planillas.rutas import rutas as planillas
 from app.seguridad import verificar_origen
 
 
@@ -34,6 +35,7 @@ def salud(engine: Annotated[Engine, Depends(obtener_engine)]) -> Salud:
 
 publicas.include_router(auth.publicas)
 privadas.include_router(auth.privadas)
+privadas.include_router(planillas)
 
 
 def crear_app() -> FastAPI:

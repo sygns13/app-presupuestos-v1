@@ -1,0 +1,355 @@
+import re
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, event, inspect, text
+from sqlalchemy.orm import Session
+
+from app.auth import servicio as auth
+from tests.integration.conftest import Cuenta, NuevoCliente, Reloj, entrar
+
+NUEVA = {
+    "nombre": "Presupuesto 2027",
+    "mes_inicio": "2027-01",
+    "num_meses": 3,
+    "moneda": "PEN",
+    "saldo_inicial": "0",
+}
+Json = dict[str, Any]
+
+
+@pytest.fixture
+def a(nuevo_cliente: NuevoCliente, ana: Cuenta) -> TestClient:
+    return entrar(nuevo_cliente(), ana)
+
+
+@pytest.fixture
+def b(nuevo_cliente: NuevoCliente, engine_app: Engine, ana: Cuenta) -> TestClient:
+    with Session(engine_app) as db:
+        cuenta = Cuenta("beto", auth.crear_usuario(db, "beto", "Beto"))
+    return entrar(nuevo_cliente(), cuenta)
+
+
+def crear(c: TestClient, **cambios: Any) -> Json:
+    r = c.post("/api/planillas", json=NUEVA | cambios)
+    assert r.status_code == 201, r.text
+    planilla: Json = r.json()
+    return planilla
+
+
+def monto(fecha: str, importe: str, detalle: str | None = None) -> Json:
+    return {"id": str(uuid4()), "fecha": fecha, "importe": importe, "detalle": detalle}
+
+
+def concepto(tipo: str, nombre: str, *montos: Json) -> Json:
+    return {"id": str(uuid4()), "tipo": tipo, "nombre": nombre, "montos": list(montos)}
+
+
+def contenido(planilla: Json, **cambios: Any) -> Json:
+    campos = ("version", "nombre", "saldo_inicial", "conceptos")
+    return {k: planilla[k] for k in campos} | cambios
+
+
+def guardar(c: TestClient, planilla: Json, **cambios: Any) -> Json:
+    r = c.put(f"/api/planillas/{planilla['id']}", json=contenido(planilla, **cambios))
+    assert r.status_code == 200, r.text
+    guardada: Json = r.json()
+    return guardada
+
+
+def leer(c: TestClient, planilla: Json) -> Json:
+    r = c.get(f"/api/planillas/{planilla['id']}")
+    assert r.status_code == 200, r.text
+    leida: Json = r.json()
+    return leida
+
+
+def con_datos(c: TestClient, **cambios: Any) -> Json:
+    return guardar(
+        c,
+        crear(c, **cambios),
+        conceptos=[
+            concepto("INGRESO", "Sueldo", monto("2027-01-31", "3000.00")),
+            concepto(
+                "EGRESO",
+                "Comida",
+                monto("2027-01-05", "120.10", "Mercado"),
+                monto("2027-01-05", "15.20", "Panadería"),
+            ),
+        ],
+    )
+
+
+def test_s2_crear_trae_conceptos_sugeridos(a: TestClient) -> None:
+    p = crear(a, saldo_inicial="-50.5")
+    assert (p["version"], p["mes_inicio"], p["saldo_inicial"]) == (1, "2027-01", "-50.50")
+    assert [(c["tipo"], c["nombre"], c["montos"]) for c in p["conceptos"]] == [
+        ("INGRESO", "Sueldo", []),
+        ("INGRESO", "Otros ingresos", []),
+        ("EGRESO", "Vivienda", []),
+        ("EGRESO", "Alimentación", []),
+        ("EGRESO", "Transporte", []),
+        ("EGRESO", "Servicios", []),
+        ("EGRESO", "Salud", []),
+        ("EGRESO", "Otros gastos", []),
+    ]
+    assert leer(a, p) == p
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor"),
+    [
+        ("nombre", "   "),
+        ("nombre", "x" * 101),
+        ("nombre", "a\x00b"),
+        ("num_meses", 0),
+        ("num_meses", 13),
+        ("moneda", "XXX"),
+        ("mes_inicio", "2027-13"),
+        ("saldo_inicial", "abc"),
+        ("saldo_inicial", 10.5),
+    ],
+)
+def test_s2_ca3_datos_invalidos_senalan_el_campo(a: TestClient, campo: str, valor: Any) -> None:
+    r = a.post("/api/planillas", json=NUEVA | {campo: valor})
+    assert r.status_code == 422
+    assert list(r.json()["campos"]) == [campo]
+    assert a.get("/api/planillas").json() == []
+
+
+def test_s2_ca4_guardar_cambia_nombre_y_orden_de_la_lista(a: TestClient, reloj: Reloj) -> None:
+    p1 = crear(a, nombre="Uno")
+    reloj.avanzar(minutes=1)
+    crear(a, nombre="Dos")
+    assert [p["nombre"] for p in a.get("/api/planillas").json()] == ["Dos", "Uno"]
+    reloj.avanzar(minutes=1)
+    guardada = guardar(a, p1, nombre="  Uno   nuevo ")
+    assert (guardada["nombre"], guardada["version"]) == ("Uno nuevo", 2)
+    assert [p["nombre"] for p in a.get("/api/planillas").json()] == ["Uno nuevo", "Dos"]
+
+
+def test_s2_lista_con_totales(a: TestClient) -> None:
+    con_datos(a, saldo_inicial="100")
+    [p] = a.get("/api/planillas").json()
+    assert (p["saldo_inicial"], p["total_ingresos"], p["total_egresos"]) == (
+        "100.00",
+        "3000.00",
+        "135.30",
+    )
+
+
+def test_s2_ca5_la_copia_es_independiente(a: TestClient, reloj: Reloj) -> None:
+    original = con_datos(a, saldo_inicial="7")
+    reloj.avanzar(minutes=1)
+    r = a.post(f"/api/planillas/{original['id']}/duplicar")
+    assert r.status_code == 201
+    copia = r.json()
+    assert copia["nombre"] == "Presupuesto 2027 (copia)"
+    assert copia["saldo_inicial"] == "7.00"
+
+    def sin_ids(p: Json) -> Any:
+        return [
+            (
+                c["tipo"],
+                c["nombre"],
+                [(m["fecha"], m["importe"], m["detalle"]) for m in c["montos"]],
+            )
+            for c in p["conceptos"]
+        ]
+
+    assert sin_ids(copia) == sin_ids(original)
+
+    def ids(p: Json) -> set[str]:
+        return {x["id"] for c in p["conceptos"] for x in (c, *c["montos"])}
+
+    assert not ids(copia) & ids(original)
+
+    guardar(a, copia, nombre="Otra", conceptos=[])
+    assert leer(a, original) == original
+
+
+def test_s2_nombre_de_copia_no_supera_100(a: TestClient) -> None:
+    p = crear(a, nombre="n" * 100)
+    copia = a.post(f"/api/planillas/{p['id']}/duplicar").json()
+    assert len(copia["nombre"]) == 100
+    assert copia["nombre"].endswith("n (copia)")
+
+
+def test_s2_ca6_eliminar_borra_todo_lo_suyo(a: TestClient, engine_owner: Engine) -> None:
+    p, otra = con_datos(a), con_datos(a, nombre="Otra")
+    assert a.delete(f"/api/planillas/{p['id']}").status_code == 204
+    assert a.get(f"/api/planillas/{p['id']}").status_code == 404
+    assert a.delete(f"/api/planillas/{p['id']}").status_code == 404
+    assert leer(a, otra) == otra
+    with engine_owner.connect() as con:
+        assert con.scalar(text("SELECT count(*) FROM finanzas.concepto")) == 2
+        assert con.scalar(text("SELECT count(*) FROM finanzas.monto")) == 3
+
+
+# Toda ruta con {id} debe estar aquí (specs/03-pruebas.md, matriz de aislamiento).
+AISLAMIENTO: dict[tuple[str, str], Callable[[Json], Json | None]] = {
+    ("get", "/api/planillas/{planilla_id}"): lambda _: None,
+    ("put", "/api/planillas/{planilla_id}"): lambda p: contenido(p, nombre="Robada"),
+    ("delete", "/api/planillas/{planilla_id}"): lambda _: None,
+    ("post", "/api/planillas/{planilla_id}/duplicar"): lambda _: None,
+}
+
+
+def test_s2_ca7_matriz_de_aislamiento(app: FastAPI, a: TestClient, b: TestClient) -> None:
+    con_id = {
+        (metodo, ruta)
+        for ruta, metodos in app.openapi()["paths"].items()
+        for metodo in metodos
+        if "{" in ruta
+    }
+    assert con_id == set(AISLAMIENTO)
+
+    de_ana = con_datos(a)
+    for (metodo, ruta), cuerpo in AISLAMIENTO.items():
+        ruta_ana = re.sub(r"{\w+}", de_ana["id"], ruta)
+        ajena = b.request(metodo, ruta_ana, json=cuerpo(de_ana))
+        inexistente = b.request(metodo, re.sub(r"{\w+}", str(uuid4()), ruta), json=cuerpo(de_ana))
+        assert ajena.status_code == 404, (metodo, ruta)
+        assert ajena.json() == inexistente.json()
+    assert b.get("/api/planillas").json() == []
+    assert leer(a, de_ana) == de_ana
+
+
+def test_s2_ca7_no_se_toman_conceptos_ni_montos_ajenos(a: TestClient, b: TestClient) -> None:
+    de_ana, de_beto = con_datos(a), con_datos(b)
+    [_, comida] = de_ana["conceptos"]
+    for robado in (comida, concepto("EGRESO", "x", comida["montos"][0])):
+        r = b.put(f"/api/planillas/{de_beto['id']}", json=contenido(de_beto, conceptos=[robado]))
+        assert r.status_code == 422
+        assert de_ana["id"] not in r.text
+    assert leer(a, de_ana) == de_ana
+    assert leer(b, de_beto) == de_beto
+
+
+def test_s2_ca8_consultas_fijas(a: TestClient, engine_app: Engine) -> None:
+    consultas: list[str] = []
+
+    def contar(*args: Any) -> None:
+        consultas.append(args[2])
+
+    def medir(ruta: str) -> int:
+        consultas.clear()
+        assert a.get(ruta).status_code == 200
+        return len(consultas)
+
+    event.listen(engine_app, "before_cursor_execute", contar)
+    try:
+        p = con_datos(a)
+        lista, una = medir("/api/planillas"), medir(f"/api/planillas/{p['id']}")
+        for i in range(49):
+            crear(a, nombre=f"P{i}")
+        grande = guardar(
+            a,
+            p,
+            conceptos=[concepto("EGRESO", f"C{i}", monto("2027-01-01", "1")) for i in range(100)],
+        )
+        assert medir("/api/planillas") == lista
+        assert medir(f"/api/planillas/{grande['id']}") == una
+        assert len(a.get("/api/planillas").json()) == 50
+    finally:
+        event.remove(engine_app, "before_cursor_execute", contar)
+
+
+def test_s2_ca9_migracion_sube_baja_y_sube(alembic: Config, engine_owner: Engine) -> None:
+    propias = {"planilla", "concepto", "monto"}
+    command.upgrade(alembic, "head")
+    command.downgrade(alembic, "0002")
+    assert not propias & set(inspect(engine_owner).get_table_names(schema="finanzas"))
+    command.upgrade(alembic, "head")
+    assert propias <= set(inspect(engine_owner).get_table_names(schema="finanzas"))
+
+
+# --- Reglas del PUT que usará la hoja (S3)
+
+
+def test_s3_ca13_varias_lineas_el_mismo_dia_conservan_orden_y_detalle(a: TestClient) -> None:
+    p = guardar(
+        a,
+        crear(a),
+        conceptos=[
+            concepto("EGRESO", "Bus", monto("2027-03-31", "2")),
+            concepto(
+                "INGRESO",
+                "Ventas",
+                monto("2027-01-05", "9.00", "segunda en monto, primera en orden"),
+                monto("2027-01-05", "1.00"),
+                monto("2027-01-01", "5.00"),
+            ),
+        ],
+    )
+    ventas, bus = p["conceptos"]
+    assert [ventas["nombre"], bus["nombre"]] == ["Ventas", "Bus"]
+    assert [m["importe"] for m in ventas["montos"]] == ["5.00", "9.00", "1.00"]
+
+
+def test_s3_ca7_version_desfasada_no_sobrescribe(a: TestClient) -> None:
+    p = crear(a)
+    guardada = guardar(a, p, nombre="Primera")
+    r = a.put(f"/api/planillas/{p['id']}", json=contenido(p, nombre="Segunda"))
+    assert (r.status_code, r.json()["codigo"]) == (409, "VERSION_DESFASADA")
+    assert leer(a, p) == guardada
+
+
+def test_s3_ca7_guardados_simultaneos_solo_gana_uno(a: TestClient) -> None:
+    p = crear(a)
+    with ThreadPoolExecutor(5) as ex:
+        estados = list(
+            ex.map(
+                lambda i: (
+                    a.put(
+                        f"/api/planillas/{p['id']}", json=contenido(p, nombre=f"N{i}")
+                    ).status_code
+                ),
+                range(5),
+            )
+        )
+    assert sorted(estados) == [200, 409, 409, 409, 409]
+    assert leer(a, p)["version"] == 2
+
+
+@pytest.mark.parametrize(
+    ("malo", "campo"),
+    [
+        (monto("2026-12-31", "1"), "fecha"),
+        (monto("2027-04-01", "1"), "fecha"),
+        (monto("2027-02-31", "1"), "fecha"),
+        (monto("2027-01-01", "0"), "importe"),
+        (monto("2027-01-01", "-5"), "importe"),
+        (monto("2027-01-01", "1", "x" * 201), "detalle"),
+    ],
+)
+def test_s3_ca11_put_invalido_no_cambia_nada(a: TestClient, malo: Json, campo: str) -> None:
+    p = con_datos(a)
+    conceptos = [
+        concepto("EGRESO", "Bueno", monto("2027-01-01", "1")),
+        concepto("EGRESO", "C", malo),
+    ]
+    r = a.put(f"/api/planillas/{p['id']}", json=contenido(p, nombre="No", conceptos=conceptos))
+    assert r.status_code == 422
+    assert list(r.json()["campos"]) == [f"conceptos.1.montos.0.{campo}"]
+    assert leer(a, p) == p
+
+
+def test_s3_planilla_al_limite_se_guarda_rapido(a: TestClient) -> None:
+    conceptos = [
+        concepto("EGRESO", f"C{i}", *(monto("2027-01-01", "999999999.99", "d") for _ in range(25)))
+        for i in range(200)
+    ]
+    p = crear(a)
+    inicio = time.perf_counter()
+    guardar(a, p, conceptos=conceptos)
+    assert time.perf_counter() - inicio < 3
+    assert a.get("/api/planillas").json()[0]["total_egresos"] == "4999999999950.00"

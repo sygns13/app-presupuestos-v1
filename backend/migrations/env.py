@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from app.auth import modelos as _auth  # noqa: F401  (registra las tablas)
 from app.config import obtener_config
 from app.db import ESQUEMA, Base
+from app.planillas import modelos as _planillas  # noqa: F401
 
 
 def solo_esquema_propio(nombre: str | None, tipo: str, _: object) -> bool:

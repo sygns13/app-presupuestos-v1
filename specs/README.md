@@ -19,7 +19,7 @@ Cada slice es vertical (BD → API → UI → tests) y deja la app funcionando e
 |---|---|---|---|---|
 | S0 | [Esqueleto](slices/S0-esqueleto.md) | `docker compose up` abre la app; tests corren | — | **Hecho** (2026-12-30) |
 | S1 | [Login](slices/S1-login.md) | Entrar y salir con el usuario generado | S0 | **Hecho** (2026-12-30) |
-| S2 | [Planillas](slices/S2-planillas.md) | Crear, listar, renombrar, duplicar, eliminar | S1 | Pendiente |
+| S2 | [Planillas](slices/S2-planillas.md) | Crear, listar, renombrar, duplicar, eliminar | S1 | **Hecho** (2026-12-30) |
 | S3 | [Hoja: ingresos](slices/S3-hoja-ingresos.md) | Anotar ingresos por concepto y fecha, varios por día, con autoguardado | S2 | Pendiente |
 | S4 | [Egresos y balance](slices/S4-egresos-balance.md) | Hoja completa con balance mensual y acumulado | S3 | Pendiente |
 | S5 | [Impresión](slices/S5-impresion.md) | Imprimir o guardar PDF en A4 | S4 | Pendiente |

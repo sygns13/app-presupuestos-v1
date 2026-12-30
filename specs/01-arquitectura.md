@@ -81,7 +81,7 @@ Todo en el esquema `finanzas`, declarado en `MetaData(schema=...)`. La tabla de 
 | nombre | varchar(100) | No vacío |
 | mes_inicio | date | Día 1 (CHECK) |
 | num_meses | smallint | 1–12 (CHECK) |
-| moneda | char(3) | ISO 4217 |
+| moneda | varchar(3) | `PEN`, `USD` o `EUR` (lo valida la API) |
 | saldo_inicial | numeric(14,2) | default 0 |
 | version | integer | default 1; +1 en cada guardado |
 | creada_en, actualizada_en | timestamptz | |
