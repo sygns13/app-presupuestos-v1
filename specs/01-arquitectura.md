@@ -38,7 +38,7 @@ backend/
   migrations/
   tests/{unit,integration}/
 frontend/
-  src/{app,api,componentes,features/{auth,planillas,hoja,impresion}}/
+  src/{app,api,componentes,features/{auth,planillas,resumen,hoja,grafico,impresion}}/
   e2e/
 casos/balance.json        # casos de cálculo compartidos back/front
 infra/{postgres,nginx}/
@@ -116,7 +116,7 @@ Totales y balances **no se guardan**: se calculan.
 - BD `numeric`, Python `Decimal`, JSON como texto (`"1200.50"`).
 - Frontend calcula en céntimos enteros. Nunca `float`.
 - Máximo por monto: 999 999 999.99.
-- `casos/balance.json` se ejecuta en Vitest (hoja completa) y en pytest (totales de la lista, en SQL): deben coincidir.
+- `casos/balance.json` se ejecuta en Vitest (hoja completa y resumen general) y en pytest (totales de la lista, en SQL): deben coincidir.
 
 ## API
 
@@ -128,7 +128,7 @@ Prefijo `/api`. Errores: `{"codigo": "...", "mensaje": "...", "campos": {...}}`,
 | POST `/auth/login` | Abrir sesión | 200, 401, 429 |
 | POST `/auth/logout` | Cerrar sesión | 204 |
 | GET `/auth/yo` | Usuario actual | 200, 401 |
-| GET `/planillas` | Lista con totales | 200 |
+| GET `/planillas` | Lista con totales, también por año (`por_anio`) | 200 |
 | POST `/planillas` | Crear | 201, 422 |
 | GET `/planillas/{id}` | Planilla completa | 200, 404 |
 | PUT `/planillas/{id}` | Reemplazar contenido completo | 200, 404, 409, 422 |

@@ -70,7 +70,7 @@ test('no envía el formulario vacío', async () => {
 
 test('sesión vencida: un 401 en cualquier llamada lleva al login con aviso', async () => {
   const { api, cliente } = abrir('/', { '/api/auth/yo': () => Response.json(ana) })
-  await screen.findByRole('heading', { name: 'Mis planillas' })
+  await screen.findByRole('heading', { name: 'Inicio' })
 
   api['/api/auth/yo'] = error(401, '')
   api['/api/otra'] = error(401, '')
@@ -84,7 +84,7 @@ test('sesión vencida: un 401 en cualquier llamada lleva al login con aviso', as
 
 test('cerrar sesión no muestra el aviso de sesión vencida', async () => {
   const { api, cliente } = abrir('/', { '/api/auth/yo': () => Response.json(ana) })
-  await screen.findByRole('heading', { name: 'Mis planillas' })
+  await screen.findByRole('heading', { name: 'Inicio' })
   cliente.setQueryData(['privado'], 'dato de Ana')
 
   api['/api/auth/yo'] = error(401, '')

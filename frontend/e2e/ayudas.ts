@@ -30,6 +30,7 @@ type Monto = [fecha: string, importe: string]
 export type DatosPlanilla = {
   nombre?: string
   mes?: string
+  moneda?: 'PEN' | 'USD' | 'EUR'
   meses?: number
   saldo?: string
   /** Si se dan, reemplazan a los conceptos sugeridos. */
@@ -46,7 +47,7 @@ export async function crearPlanilla(page: Page, datos: DatosPlanilla = {}) {
       nombre,
       mes_inicio: datos.mes ?? '2027-01',
       num_meses: datos.meses ?? 3,
-      moneda: 'PEN',
+      moneda: datos.moneda ?? 'PEN',
       saldo_inicial: datos.saldo ?? '0',
     },
   })

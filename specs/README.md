@@ -26,7 +26,7 @@ Cada slice es vertical (BD → API → UI → tests) y deja la app funcionando e
 | S6 | [Pulido](slices/S6-pulido.md) | Gráfico, móvil, accesibilidad, casos de error | S5 | **Hecho** (2026-12-30) |
 | S7 | [Despliegue VPS](slices/S7-despliegue-vps.md) | App en producción con HTTPS y vuelta atrás | S6 | **Hecho** (2026-12-30) |
 | S8 | [Color fucsia](slices/S8-color.md) | Paleta nueva con el fucsia como principal | S7 | **Hecho** (2026-12-31) |
-| S9 | [Resumen general](slices/S9-resumen-general.md) | Inicio con totales de todas las planillas, por año y periodo | S8 | Pendiente |
+| S9 | [Resumen general](slices/S9-resumen-general.md) | Inicio con totales de todas las planillas, por año y periodo | S8 | **Hecho** (2026-12-31) |
 
 **MVP usable:** S0–S5.
 

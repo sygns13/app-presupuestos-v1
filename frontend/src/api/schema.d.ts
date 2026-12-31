@@ -329,6 +329,8 @@ export interface components {
              * @example 1200.50
              */
             total_egresos: string;
+            /** Por Anio */
+            por_anio: components["schemas"]["TotalesAnio"][];
             /**
              * Actualizada En
              * Format: date-time
@@ -342,6 +344,21 @@ export interface components {
              * @constant
              */
             estado: "ok";
+        };
+        /** TotalesAnio */
+        TotalesAnio: {
+            /** Anio */
+            anio: number;
+            /**
+             * Total Ingresos
+             * @example 1200.50
+             */
+            total_ingresos: string;
+            /**
+             * Total Egresos
+             * @example 1200.50
+             */
+            total_egresos: string;
         };
         /** UsuarioActual */
         UsuarioActual: {

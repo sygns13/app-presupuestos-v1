@@ -1,9 +1,10 @@
 from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import groupby
 from uuid import UUID, uuid4
 
-from sqlalchemy import ColumnElement, case, delete, func, insert, or_, select
+from sqlalchemy import ColumnElement, Integer, case, delete, extract, func, insert, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -34,6 +35,8 @@ def listar(db: Session, usuario_id: UUID) -> list[e.PlanillaResumen]:
     def total(tipo: str) -> ColumnElement[Decimal]:
         return func.coalesce(func.sum(case((Concepto.tipo == tipo, Monto.importe))), 0)
 
+    # Una fila por planilla y año; sin importes, el año viene vacío.
+    anio = extract("year", Monto.fecha).cast(Integer)
     filas = db.execute(
         select(
             Planilla.id,
@@ -43,16 +46,26 @@ def listar(db: Session, usuario_id: UUID) -> list[e.PlanillaResumen]:
             Planilla.moneda,
             Planilla.saldo_inicial,
             Planilla.actualizada_en,
+            anio.label("anio"),
             total("INGRESO").label("total_ingresos"),
             total("EGRESO").label("total_egresos"),
         )
         .outerjoin(Concepto, Concepto.planilla_id == Planilla.id)
         .outerjoin(Monto, Monto.concepto_id == Concepto.id)
         .where(Planilla.usuario_id == usuario_id)
-        .group_by(Planilla.id)
-        .order_by(Planilla.actualizada_en.desc(), Planilla.id)
+        .group_by(Planilla.id, anio)
+        .order_by(Planilla.actualizada_en.desc(), Planilla.id, anio)
     )
-    return [e.PlanillaResumen.model_validate(f) for f in filas]
+    lista = []
+    for _, grupo in groupby(filas, key=lambda f: f.id):
+        suyas = list(grupo)
+        datos = suyas[0]._asdict()
+        # Se suman aquí, de la misma lectura: tarjeta y resumen no pueden discrepar.
+        for campo in ("total_ingresos", "total_egresos"):
+            datos[campo] = sum((getattr(f, campo) for f in suyas), Decimal())
+        datos["por_anio"] = [f for f in suyas if f.anio is not None]
+        lista.append(e.PlanillaResumen.model_validate(datos))
+    return lista
 
 
 def obtener(db: Session, usuario_id: UUID, planilla_id: UUID) -> e.Planilla:

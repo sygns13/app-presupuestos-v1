@@ -8,7 +8,7 @@ export function NoEncontrada({ titulo = 'No encontramos esta página' }: { titul
     <main tabIndex={-1} className={pagina}>
       <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
       <Link to="/" className={`${enlace} mt-3 inline-block underline`}>
-        Ir a Mis planillas
+        Ir a Inicio
       </Link>
     </main>
   )

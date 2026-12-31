@@ -9,6 +9,7 @@ import { textoQueda } from '../../dominio/balance'
 import { desdeApi, formatearDinero } from '../../dominio/importe'
 import { describirPeriodo } from '../../dominio/periodo'
 import { useImprimir } from '../impresion/useImprimir'
+import { ResumenGeneral } from '../resumen/ResumenGeneral'
 import { consultaPlanillas, useDuplicarPlanilla, type PlanillaResumen } from './api'
 import { EliminarPlanilla, RenombrarPlanilla } from './DialogosPlanilla'
 import { NuevaPlanilla } from './NuevaPlanilla'
@@ -18,8 +19,8 @@ type Abierto =
   | { tipo: 'renombrar' | 'eliminar'; planilla: PlanillaResumen }
   | null
 
-export function MisPlanillas() {
-  useTitulo('Mis planillas')
+export function Inicio() {
+  useTitulo('Inicio')
   const planillas = useQuery(consultaPlanillas)
   const duplicar = useDuplicarPlanilla()
   const impresion = useImprimir()
@@ -30,7 +31,7 @@ export function MisPlanillas() {
   return (
     <main tabIndex={-1} className={pagina}>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Mis planillas</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Inicio</h1>
         {Boolean(planillas.data?.length) && (
           <button type="button" onClick={nueva} className={botonPrimario}>
             Nueva planilla
@@ -48,18 +49,22 @@ export function MisPlanillas() {
       <div className="mt-6">
         {planillas.data ? (
           planillas.data.length ? (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {planillas.data.map((p) => (
-                <Tarjeta
-                  key={p.id}
-                  planilla={p}
-                  alRenombrar={() => setAbierto({ tipo: 'renombrar', planilla: p })}
-                  alDuplicar={() => duplicar.mutate(p.id)}
-                  alImprimir={() => impresion.imprimir(p.id)}
-                  alEliminar={() => setAbierto({ tipo: 'eliminar', planilla: p })}
-                />
-              ))}
-            </ul>
+            <>
+              <ResumenGeneral planillas={planillas.data} />
+              <h2 className="mt-8 mb-3 text-lg font-semibold">Mis planillas</h2>
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {planillas.data.map((p) => (
+                  <Tarjeta
+                    key={p.id}
+                    planilla={p}
+                    alRenombrar={() => setAbierto({ tipo: 'renombrar', planilla: p })}
+                    alDuplicar={() => duplicar.mutate(p.id)}
+                    alImprimir={() => impresion.imprimir(p.id)}
+                    alEliminar={() => setAbierto({ tipo: 'eliminar', planilla: p })}
+                  />
+                ))}
+              </ul>
+            </>
           ) : (
             <Vacio alCrear={nueva} />
           )
@@ -71,6 +76,7 @@ export function MisPlanillas() {
           />
         ) : (
           <Cargando>
+            <Esqueleto className="mb-8 h-64" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Esqueleto className="h-52" />
               <Esqueleto className="h-52" />
@@ -119,12 +125,12 @@ function Tarjeta({ planilla: p, alRenombrar, alDuplicar, alImprimir, alEliminar 
   return (
     <li className="rounded-tarjeta border-borde bg-superficie hover:border-borde-campo relative border p-5 transition-colors duration-150">
       <div className="flex items-start justify-between gap-2">
-        <h2 className="min-w-0 text-lg leading-snug font-semibold wrap-anywhere">
+        <h3 className="min-w-0 text-lg leading-snug font-semibold wrap-anywhere">
           {/* El enlace cubre toda la tarjeta; el menú queda por encima. */}
           <Link to={`/planillas/${p.id}`} className="after:absolute after:inset-0">
             {p.nombre}
           </Link>
-        </h2>
+        </h3>
         <div className="-mt-1 -mr-2">
           <Menu
             etiqueta={`Acciones de ${p.nombre}`}

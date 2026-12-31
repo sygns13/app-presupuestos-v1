@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import type { Balance } from '../../dominio/balance'
-import { formatearMarca, marcasEje } from '../../dominio/grafico'
+import { formatearMarca, marcasEje, type Columna } from '../../dominio/grafico'
 import { formatearDinero, type Moneda } from '../../dominio/importe'
-import { mesCorto, mesLargo, type Mes } from '../../dominio/periodo'
 
-type Props = { balance: Balance; meses: Mes[]; moneda: Moneda }
+export type PropsGrafico = { columnas: Columna[]; por: 'mes' | 'año'; moneda: Moneda }
 
 const IZQUIERDA = 64
 const DERECHA = 8
@@ -12,15 +10,15 @@ const ARRIBA = 18
 const ABAJO = 24
 /** Por debajo, el recuadro flotante taparía las barras: los valores van fijos encima. */
 const ANGOSTO = 480
-/** Con menos espacio por mes, solo su inicial. */
-const ANCHO_MES = 32
+/** Lo que necesita cada nombre escrito al pie: "ene", "2027". */
+const ANCHO_NOMBRE = { mes: 32, año: 40 }
 
 /**
- * Dos paneles con los mismos meses: barras de ingresos y egresos, y debajo el acumulado.
- * Van separados porque el acumulado puede ser mucho mayor y aplastaría las barras.
+ * Barras de ingresos y egresos por mes o por año y, debajo, el acumulado si lo hay.
+ * Va en otro panel porque puede ser mucho mayor y aplastaría las barras.
  * El egreso es una barra clara con contorno: se distingue también sin color.
  */
-export default function Grafico({ balance, meses, moneda }: Props) {
+export default function Grafico({ columnas, por, moneda }: PropsGrafico) {
   const marco = useRef<HTMLDivElement>(null)
   const [ancho, setAncho] = useState(0)
   const [activo, setActivo] = useState<number | null>(null)
@@ -31,24 +29,27 @@ export default function Grafico({ balance, meses, moneda }: Props) {
     return () => observador.disconnect()
   }, [])
 
-  const banda = Math.max(0, ancho - IZQUIERDA - DERECHA) / meses.length
+  const banda = Math.max(0, ancho - IZQUIERDA - DERECHA) / columnas.length
   const centro = (i: number) => IZQUIERDA + banda * (i + 0.5)
   const dinero = (centimos: number) => formatearDinero(centimos, moneda)
-  const filas = (i: number) =>
-    [
-      ['Ingresos', balance.ingresos[i]!],
-      ['Egresos', balance.egresos[i]!],
-      ['Balance', balance.balance[i]!],
-      ['Acumulado', balance.acumulado[i]!],
-    ] as const
+  const filas = (i: number) => {
+    const { ingresos, egresos, acumulado } = columnas[i]!
+    const valores: [string, number][] = [
+      ['Ingresos', ingresos],
+      ['Egresos', egresos],
+      ['Balance', ingresos - egresos],
+    ]
+    if (acumulado !== undefined) valores.push(['Acumulado', acumulado])
+    return valores
+  }
   const enTexto = (i: number) =>
-    `${mesLargo(meses[i]!)}: ${filas(i)
+    `${columnas[i]!.titulo}: ${filas(i)
       .map(([nombre, v]) => `${nombre.toLowerCase()} ${dinero(v)}`)
       .join(', ')}`
 
   function alPulsar(e: KeyboardEvent) {
     const i = activo ?? 0
-    const ultimo = meses.length - 1
+    const ultimo = columnas.length - 1
     const destinos: Record<string, number> = {
       ArrowRight: Math.min(i + 1, ultimo),
       ArrowUp: Math.min(i + 1, ultimo),
@@ -65,24 +66,25 @@ export default function Grafico({ balance, meses, moneda }: Props) {
 
   function alApuntar(x: number) {
     const i = Math.floor((x - marco.current!.getBoundingClientRect().left - IZQUIERDA) / banda)
-    setActivo(i >= 0 && i < meses.length ? i : null)
+    setActivo(i >= 0 && i < columnas.length ? i : null)
   }
 
-  // Con el dedo no hay "salir": el mes tocado se queda.
+  // Con el dedo no hay "salir": lo tocado se queda.
   const alSalir = (e: PointerEvent) => e.pointerType !== 'touch' && setActivo(null)
   const angosto = ancho < ANGOSTO
   const alCostado = Math.min(banda / 2, 30) + 4
 
-  const comun = { ancho, banda, centro, meses, activo }
+  const comun = { ancho, banda, centro, columnas, minimo: ANCHO_NOMBRE[por], activo }
+  const acumulado = columnas.flatMap((c) => c.acumulado ?? [])
   return (
     <div
       ref={marco}
-      // Un deslizador sobre los meses: con las flechas se lee lo mismo que con el ratón.
+      // Un deslizador sobre las columnas: con las flechas se lee lo mismo que con el ratón.
       role="slider"
       tabIndex={0}
-      aria-label="Gráfico por mes"
+      aria-label={`Gráfico por ${por}`}
       aria-valuemin={1}
-      aria-valuemax={meses.length}
+      aria-valuemax={columnas.length}
       aria-valuenow={(activo ?? 0) + 1}
       aria-valuetext={enTexto(activo ?? 0)}
       onKeyDown={alPulsar}
@@ -94,58 +96,64 @@ export default function Grafico({ balance, meses, moneda }: Props) {
       className="relative touch-pan-y rounded-sm outline-offset-8 select-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <p className="font-medium">Ingresos y egresos por mes</p>
+        <p className="font-medium">Ingresos y egresos por {por}</p>
         <p className="text-texto-suave flex gap-4 text-sm">
           <Leyenda clase="bg-ingreso">Ingresos</Leyenda>
           <Leyenda clase="border-egreso bg-egreso-claro border-[1.5px]">Egresos</Leyenda>
         </p>
       </div>
       {angosto && (
-        <div className="bg-fondo mt-2 min-h-31 rounded-lg px-3 py-2 text-sm">
+        <div
+          className={`bg-fondo mt-2 rounded-lg px-3 py-2 text-sm ${acumulado.length ? 'min-h-31' : 'min-h-25'}`}
+        >
           {activo === null ? (
-            <p className="text-texto-suave">Toca un mes para ver sus importes.</p>
+            <p className="text-texto-suave">Toca un {por} para ver sus importes.</p>
           ) : (
-            <Valores titulo={mesLargo(meses[activo]!)} filas={filas(activo)} dinero={dinero} />
+            <Valores titulo={columnas[activo]!.titulo} filas={filas(activo)} dinero={dinero} />
           )}
         </div>
       )}
-      <Panel {...comun} alto={190} valores={[...balance.ingresos, ...balance.egresos]}>
+      <Panel {...comun} alto={190} valores={columnas.flatMap((c) => [c.ingresos, c.egresos])}>
         {(y) =>
-          meses.map((m, i) => {
+          columnas.map((c, i) => {
             const grosor = Math.max(2, Math.min(24, banda * 0.36))
             return (
-              <g key={m}>
-                <Barra x={centro(i) - grosor - 1} ancho={grosor} base={y(0)} tope={y(balance.ingresos[i]!)} clase="fill-ingreso" />
-                <Barra x={centro(i) + 1} ancho={grosor} base={y(0)} tope={y(balance.egresos[i]!)} contorno clase="fill-egreso-claro stroke-egreso" />
+              <g key={c.titulo}>
+                <Barra x={centro(i) - grosor - 1} ancho={grosor} base={y(0)} tope={y(c.ingresos)} clase="fill-ingreso" />
+                <Barra x={centro(i) + 1} ancho={grosor} base={y(0)} tope={y(c.egresos)} contorno clase="fill-egreso-claro stroke-egreso" />
               </g>
             )
           })
         }
       </Panel>
-      <div className="mt-3 flex items-baseline justify-between gap-4">
-        <p className="font-medium">Acumulado</p>
-        <p className="text-texto-suave text-sm">
-          Al final <span className="text-texto font-semibold">{dinero(balance.teQueda)}</span>
-        </p>
-      </div>
-      <Panel {...comun} alto={140} valores={balance.acumulado} tramos={3}>
-        {(y) => {
-          const puntos = balance.acumulado.map((v, i) => [centro(i), y(v)] as const)
-          return (
-            <>
-              <polyline
-                points={puntos.map((p) => p.join()).join(' ')}
-                className="stroke-secundario fill-none stroke-2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              {puntos.map(([cx, cy], i) => (
-                <circle key={i} cx={cx} cy={cy} r={activo === i ? 5 : 4} className="fill-secundario stroke-superficie stroke-2" />
-              ))}
-            </>
-          )
-        }}
-      </Panel>
+      {acumulado.length > 0 && (
+        <>
+          <div className="mt-3 flex items-baseline justify-between gap-4">
+            <p className="font-medium">Acumulado</p>
+            <p className="text-texto-suave text-sm">
+              Al final <span className="text-texto font-semibold">{dinero(acumulado.at(-1)!)}</span>
+            </p>
+          </div>
+          <Panel {...comun} alto={140} valores={acumulado} tramos={3}>
+            {(y) => {
+              const puntos = acumulado.map((v, i) => [centro(i), y(v)] as const)
+              return (
+                <>
+                  <polyline
+                    points={puntos.map((p) => p.join()).join(' ')}
+                    className="stroke-secundario fill-none stroke-2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                  {puntos.map(([cx, cy], i) => (
+                    <circle key={i} cx={cx} cy={cy} r={activo === i ? 5 : 4} className="fill-secundario stroke-superficie stroke-2" />
+                  ))}
+                </>
+              )
+            }}
+          </Panel>
+        </>
+      )}
       {activo !== null && !angosto && (
         <div
           className="rounded-tarjeta border-borde bg-superficie pointer-events-none absolute top-8 z-10 border px-3 py-2 text-sm shadow-md"
@@ -155,7 +163,7 @@ export default function Grafico({ balance, meses, moneda }: Props) {
               : { right: ancho - centro(activo) + alCostado }
           }
         >
-          <Valores titulo={mesLargo(meses[activo]!)} filas={filas(activo)} dinero={dinero} />
+          <Valores titulo={columnas[activo]!.titulo} filas={filas(activo)} dinero={dinero} />
         </div>
       )}
     </div>
@@ -194,7 +202,9 @@ type PropsPanel = {
   alto: number
   banda: number
   centro: (i: number) => number
-  meses: Mes[]
+  columnas: Columna[]
+  /** Ancho que necesita cada nombre al pie. */
+  minimo: number
   activo: number | null
   valores: number[]
   tramos?: number
@@ -202,13 +212,14 @@ type PropsPanel = {
   children: (y: (centimos: number) => number) => ReactNode
 }
 
-/** Eje, meses y mes activo; lo demás lo dibuja cada gráfico. */
+/** Eje, nombres al pie y columna activa; lo demás lo dibuja cada gráfico. */
 function Panel({
   ancho,
   alto,
   banda,
   centro,
-  meses,
+  columnas,
+  minimo,
   activo,
   valores,
   tramos,
@@ -217,6 +228,10 @@ function Panel({
   const marcas = marcasEje(Math.min(...valores), Math.max(...valores), tramos)
   const [min, max] = [marcas[0]!, marcas.at(-1)!]
   const util = alto - ARRIBA - ABAJO
+  // Si no caben todos los nombres, se salta algunos contando desde el último.
+  const salto = Math.ceil(minimo / Math.max(banda, 1))
+  const escrito = (c: Columna, i: number) =>
+    salto === 1 ? c.corto : (c.inicial ?? ((columnas.length - 1 - i) % salto === 0 ? c.corto : ''))
   const y = (v: number) => ARRIBA + (max === min ? util : ((max - v) / (max - min)) * util)
   return (
     <svg width={ancho} height={alto} aria-hidden="true" className="block">
@@ -249,15 +264,15 @@ function Panel({
         </g>
       ))}
       {children(y)}
-      {meses.map((m, i) => (
+      {columnas.map((c, i) => (
         <text
-          key={m}
+          key={c.titulo}
           x={centro(i)}
           y={alto - 6}
           textAnchor="middle"
           className={`text-xs capitalize ${activo === i ? 'fill-texto font-semibold' : 'fill-texto-suave'}`}
         >
-          {banda < ANCHO_MES ? mesCorto(m).charAt(0) : mesCorto(m)}
+          {escrito(c, i)}
         </text>
       ))}
     </svg>

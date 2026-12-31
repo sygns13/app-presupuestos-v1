@@ -18,6 +18,7 @@ Usar estos términos en UI, código y BD.
 | **Saldo inicial** | Dinero disponible antes del primer mes. Por defecto 0; puede ser negativo |
 | **Balance del mes** | Total ingresos − total egresos del mes |
 | **Acumulado** | Saldo inicial + suma de balances hasta ese mes |
+| **Balance general** | Total ingresos − total egresos de todas las planillas de una moneda. No incluye saldos iniciales |
 
 ## Forma de la hoja
 

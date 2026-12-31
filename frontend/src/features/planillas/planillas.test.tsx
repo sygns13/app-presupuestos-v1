@@ -25,6 +25,10 @@ const resumen: PlanillaResumen = {
   saldo_inicial: '0.00',
   total_ingresos: '1000.00',
   total_egresos: '1200.50',
+  por_anio: [
+    { anio: 2026, total_ingresos: '1000.00', total_egresos: '0.00' },
+    { anio: 2027, total_ingresos: '0.00', total_egresos: '1200.50' },
+  ],
   actualizada_en: '2026-12-30T00:00:00Z',
 }
 const completa: Planilla = {

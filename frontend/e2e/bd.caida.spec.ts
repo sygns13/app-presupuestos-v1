@@ -21,7 +21,7 @@ test('S0-CA3: avisa si cae la BD y se recupera sola, sin perder la sesión', asy
   await expect(page.getByText('La base de datos no responde.')).toBeVisible({ timeout: 15_000 })
 
   docker('start')
-  await expect(page.getByRole('heading', { name: 'Mis planillas' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible({
     timeout: 20_000,
   })
 })

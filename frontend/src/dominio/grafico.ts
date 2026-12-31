@@ -1,3 +1,39 @@
+import type { Balance } from './balance'
+import { mesCorto, mesLargo, type Mes } from './periodo'
+import type { Anio } from './resumen'
+
+/** Un mes o un año del gráfico. En céntimos. */
+export type Columna = {
+  titulo: string
+  corto: string
+  /** Si `corto` no cabe. Sin ella, se escriben solo algunas. */
+  inicial?: string
+  ingresos: number
+  egresos: number
+  acumulado?: number
+}
+
+export const columnasPorMes = (b: Balance, meses: Mes[]): Columna[] =>
+  meses.map((m, i) => ({
+    titulo: mesLargo(m),
+    corto: mesCorto(m),
+    inicial: mesCorto(m).charAt(0),
+    ingresos: b.ingresos[i]!,
+    egresos: b.egresos[i]!,
+    acumulado: b.acumulado[i]!,
+  }))
+
+/** Del más antiguo al más reciente. */
+export const columnasPorAnio = (anios: Anio[]): Columna[] =>
+  anios
+    .map(({ anio, ingresos, egresos }) => ({
+      titulo: String(anio),
+      corto: String(anio),
+      ingresos,
+      egresos,
+    }))
+    .reverse()
+
 /** Marcas redondas para un eje que cubre [min, max] e incluye el 0. En céntimos. */
 export function marcasEje(min: number, max: number, tramos = 4): number[] {
   const [desde, hasta] = [Math.min(0, min), Math.max(0, max)]

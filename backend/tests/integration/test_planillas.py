@@ -404,6 +404,9 @@ def test_s4_ca1_totales_de_la_lista(a: TestClient, caso: Json) -> None:
     esperado = caso["esperado"]
     for campo in ("total_ingresos", "total_egresos"):
         assert resumen[campo] == esperado[campo]
+        # S9-CA1: el desglose suma lo mismo.
+        assert sum(Decimal(t[campo]) for t in resumen["por_anio"]) == Decimal(esperado[campo])
+    assert resumen["por_anio"] == caso["por_anio"]
     te_queda = (
         Decimal(resumen["saldo_inicial"])
         + Decimal(resumen["total_ingresos"])
@@ -451,3 +454,70 @@ def test_s4_periodo_controla_version_y_datos(a: TestClient) -> None:
     for mes, num in (("2027-13", 2), ("2027-01", 0), ("2027-01", 13)):
         assert periodo(a, p, mes, num).status_code == 422
     assert leer(a, p) == p
+
+
+# --- S9
+
+
+def test_s9_ca1_y_ca9_cada_importe_cuenta_en_el_anio_de_su_fecha(
+    a: TestClient, b: TestClient
+) -> None:
+    def anotar(c: TestClient, factor: int) -> None:
+        guardar(
+            c,
+            crear(c, mes_inicio="2026-11", num_meses=4, saldo_inicial="500"),
+            conceptos=[
+                concepto(
+                    "INGRESO",
+                    "Sueldo",
+                    monto("2026-12-31", f"{factor}.10"),
+                    monto("2027-01-01", f"{factor}.20"),
+                ),
+                concepto("EGRESO", "Luz", monto("2027-02-28", f"{factor}.05")),
+                concepto("EGRESO", "Sin importes"),
+            ],
+        )
+
+    anotar(a, 1)
+    anotar(b, 1000)
+    [p] = a.get("/api/planillas").json()
+    assert p["por_anio"] == [
+        {"anio": 2026, "total_ingresos": "1.10", "total_egresos": "0.00"},
+        {"anio": 2027, "total_ingresos": "1.20", "total_egresos": "1.05"},
+    ]
+    assert (p["total_ingresos"], p["total_egresos"]) == ("2.30", "1.05")
+
+
+def test_s9_ca10_sin_importes_no_hay_anios(a: TestClient) -> None:
+    crear(a)
+    [p] = a.get("/api/planillas").json()
+    assert (p["total_ingresos"], p["total_egresos"], p["por_anio"]) == ("0.00", "0.00", [])
+
+
+def test_s9_ca12_lista_grande_responde_rapido(a: TestClient, engine_owner: Engine) -> None:
+    for i in range(20):
+        crear(a, nombre=f"P{i}", mes_inicio=f"20{10 + i}-07", num_meses=12)
+    with engine_owner.begin() as con:
+        con.execute(text("DELETE FROM finanzas.concepto"))
+        con.execute(
+            text(
+                "INSERT INTO finanzas.concepto (id, planilla_id, tipo, nombre, orden)"
+                " SELECT gen_random_uuid(), p.id,"
+                " CASE WHEN g % 2 = 0 THEN 'INGRESO' ELSE 'EGRESO' END, 'C', g"
+                " FROM finanzas.planilla p, generate_series(1, 50) g"
+            )
+        )
+        con.execute(
+            text(
+                "INSERT INTO finanzas.monto (id, concepto_id, fecha, importe, orden)"
+                " SELECT gen_random_uuid(), c.id, p.mes_inicio + g * 3, 10, g"
+                " FROM finanzas.concepto c JOIN finanzas.planilla p ON p.id = c.planilla_id,"
+                " generate_series(1, 100) g"
+            )
+        )
+    inicio = time.perf_counter()
+    lista = a.get("/api/planillas").json()
+    assert time.perf_counter() - inicio < 0.5
+    assert len(lista) == 20
+    assert {len(p["por_anio"]) for p in lista} == {2}
+    assert {p["total_ingresos"] for p in lista} == {"25000.00"}

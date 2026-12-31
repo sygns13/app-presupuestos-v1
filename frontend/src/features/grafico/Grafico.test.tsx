@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { calcularBalance } from '../../dominio/balance'
+import { columnasPorAnio, columnasPorMes } from '../../dominio/grafico'
 import type { Concepto } from '../../dominio/hoja'
+import type { Anio } from '../../dominio/resumen'
 import Grafico from './Grafico'
 import { SeccionGrafico } from './SeccionGrafico'
 
@@ -18,7 +20,7 @@ const balance = calcularBalance(
 )
 
 test('S6-CA4: cada mes dice lo mismo que la tabla, con ratón y con teclado', () => {
-  render(<Grafico balance={balance} meses={meses} moneda="PEN" />)
+  render(<Grafico columnas={columnasPorMes(balance, meses)} por="mes" moneda="PEN" />)
   const grafico = screen.getByRole('slider', { name: 'Gráfico por mes' })
   const texto = () => grafico.getAttribute('aria-valuetext')
   fireEvent.focus(grafico)
@@ -36,7 +38,7 @@ test('S6-CA4: cada mes dice lo mismo que la tabla, con ratón y con teclado', ()
 })
 
 test('S6-CA4: la altura de las barras es proporcional y el egreso lleva contorno', () => {
-  const { container } = render(<Grafico balance={balance} meses={meses} moneda="PEN" />)
+  const { container } = render(<Grafico columnas={columnasPorMes(balance, meses)} por="mes" moneda="PEN" />)
   const barras = Array.from(container.querySelectorAll('path'))
   const altura = (b: Element) => {
     const [, base, , tope] = /^M[\d.]+,([\d.]+)V([\d.]+)Q[\d.]+,([\d.]+)/.exec(b.getAttribute('d')!)!
@@ -52,6 +54,22 @@ test('S6-CA4: la altura de las barras es proporcional y el egreso lleva contorno
 
 test('sin importes, el gráfico explica qué hacer', () => {
   const vacio = calcularBalance({ saldoInicial: 0, conceptos: [] }, meses)
-  render(<SeccionGrafico id="g" balance={vacio} meses={meses} moneda="PEN" />)
+  render(<SeccionGrafico id="g" columnas={columnasPorMes(vacio, meses)} por="mes" moneda="PEN" />)
   expect(screen.getByText('Anota algún importe para ver el gráfico.')).toBeInTheDocument()
+})
+
+test('S9-CA14: por año, del más antiguo al más reciente y sin panel de acumulado', () => {
+  const anio = (n: number, ingresos: number, egresos: number): Anio => ({ anio: n, ingresos, egresos, periodos: [] })
+  const columnas = columnasPorAnio([anio(2027, 4850000, 4060000), anio(2026, 620000, 700000)])
+  const { container } = render(<Grafico columnas={columnas} por="año" moneda="PEN" />)
+  const grafico = screen.getByRole('slider', { name: 'Gráfico por año' })
+  fireEvent.focus(grafico)
+  expect(grafico).toHaveAttribute(
+    'aria-valuetext',
+    '2026: ingresos S/. 6,200.00, egresos S/. 7,000.00, balance −S/. 800.00',
+  )
+  fireEvent.keyDown(grafico, { key: 'End' })
+  expect(grafico.getAttribute('aria-valuetext')).toMatch(/^2027: ingresos S\/. 48,500.00/)
+  expect(container.querySelectorAll('svg')).toHaveLength(1)
+  expect(grafico).not.toHaveTextContent('Acumulado')
 })

@@ -35,7 +35,7 @@ test('S2-CA1 y CA2: del estado vacío a una planilla que cruza el año', async (
   await expect(page.getByLabel('Alimentación, noviembre 2026')).toBeVisible()
   await accesible(page)
 
-  await page.getByRole('link', { name: '← Mis planillas' }).click()
+  await page.getByRole('link', { name: '← Inicio' }).click()
   await expect(page.getByText('nov 2026 – feb 2027')).toBeVisible()
   await accesible(page)
 })
@@ -49,22 +49,22 @@ test('S2-CA4: renombrar, duplicar y eliminar', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toBeHidden()
   await page.reload()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Hogar'])
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Hogar'])
 
   await elegir(page, 'Hogar', 'Duplicar')
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Hogar (copia)', 'Hogar'])
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Hogar (copia)', 'Hogar'])
 
   await elegir(page, 'Hogar', 'Eliminar')
   await expect(page.getByRole('dialog')).toContainText('Se eliminará Hogar con todos')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(2)
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(2)
 
   await elegir(page, 'Hogar', 'Eliminar')
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await page.reload()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Hogar (copia)'])
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Hogar (copia)'])
 })
 
 test('S2-CA7: otra persona no ve ni abre la planilla', async ({ page, browser }) => {
@@ -86,7 +86,7 @@ test('en móvil no hay desplazamiento horizontal', async ({ page }) => {
   const cabe = () => cabeAlAncho(page)
   expect(await cabe()).toBe(true)
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3 })).toBeVisible()
   expect(await cabe()).toBe(true)
   await page.getByRole('button', { name: 'Nueva planilla' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()

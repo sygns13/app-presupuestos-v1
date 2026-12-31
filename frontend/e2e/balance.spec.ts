@@ -38,7 +38,7 @@ test('S4-CA2, CA3 y CA5: el ejemplo de producto, anotado a mano', async ({ page 
   await expect(resumen(page)).toContainText('Te faltaS/. 1,450.50Incluye saldo inicial de S/. 100.00')
   await guardado(page)
 
-  await page.getByRole('link', { name: '← Mis planillas' }).click()
+  await page.getByRole('link', { name: '← Inicio' }).click()
   const tarjeta = page.getByRole('listitem').filter({ hasText: 'Casa' })
   await expect(tarjeta).toContainText('IngresosS/. 9,500.00EgresosS/. 11,050.50Te faltaS/. 1,450.50')
 })

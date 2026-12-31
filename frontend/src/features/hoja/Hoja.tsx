@@ -9,6 +9,7 @@ import { useMovil } from '../../componentes/useMovil'
 import { useTitulo } from '../../componentes/useTitulo'
 import { calcularBalance } from '../../dominio/balance'
 import { mesDe } from '../../dominio/fecha'
+import { columnasPorMes } from '../../dominio/grafico'
 import { mesActual, mesLargo, type Mes } from '../../dominio/periodo'
 import { SeccionGrafico } from '../grafico/SeccionGrafico'
 import { useImprimir } from '../impresion/useImprimir'
@@ -99,7 +100,14 @@ export function Hoja({ almacen, planilla: { id, moneda } }: Props) {
         </p>
       </div>
       {conGrafico && (
-        <SeccionGrafico id="grafico" balance={balance} meses={meses} moneda={moneda} />
+        <div className="mb-4">
+          <SeccionGrafico
+            id="grafico"
+            columnas={columnasPorMes(balance, meses)}
+            por="mes"
+            moneda={moneda}
+          />
+        </div>
       )}
       {mesVisible && <SelectorMes meses={meses} mes={mesVisible} alElegir={setElegido} />}
       <TablaHoja

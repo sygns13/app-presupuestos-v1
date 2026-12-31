@@ -13,14 +13,14 @@
 | Ruta | Pantalla | Contenido |
 |---|---|---|
 | `/login` | Acceso | Usuario, contraseña con mostrar/ocultar, botón Entrar |
-| `/` | Mis planillas | Tarjetas: nombre, periodo, saldo inicial si lo hay, ingresos, egresos, te queda / te falta. Botón Nueva planilla. Menú: renombrar, duplicar, imprimir, eliminar |
+| `/` | Inicio | Resumen general y Mis planillas. Tarjetas: nombre, periodo, saldo inicial si lo hay, ingresos, egresos, te queda / te falta. Botón Nueva planilla. Menú: renombrar, duplicar, imprimir, eliminar |
 | `/planillas/:id` | Hoja | Cabecera, resumen, tabla |
 | `/planillas/:id/imprimir` | Vista de impresión | Hoja limpia y botón Imprimir |
 
 ### Hoja
 
 ```
-← Mis planillas   Presupuesto 2027 ✎        ✓ Guardado    [Imprimir]
+← Inicio   Presupuesto 2027 ✎               ✓ Guardado    [Imprimir]
 ┌ Ingresos ──────┐ ┌ Egresos ───────┐ ┌ Te queda ──────┐
 │ S/. 9,500.00   │ │ S/. 7,250.00   │ │ S/. 2,250.00   │
 └────────────────┘ └────────────────┘ └────────────────┘
@@ -38,6 +38,14 @@ Acumulado      1,000.00   2,550.00   2,250.00   2,250.00
 ```
 
 Cabecera de meses, columna Concepto y filas de balance quedan fijas al desplazar.
+
+### Inicio
+
+Arriba, el resumen general: ingresos, egresos y balance de todas las planillas, y una tabla por año con sus periodos. Debajo, las tarjetas. Un bloque por moneda; con una sola, sin título. Reglas y ejemplo en [S9](slices/S9-resumen-general.md).
+
+- Los años se pliegan; al entrar está abierto el actual o, si no lo hay, el más reciente.
+- Si dos planillas comparten meses, se avisa que sus importes se suman.
+- < 640 px: el nombre en una línea y los tres importes debajo, o uno por línea si son muy largos.
 
 ## Celda y detalle por fecha
 
@@ -124,7 +132,7 @@ Cargando (esqueleto), vacío (explica y ofrece la acción), error (qué pasó y 
 
 Un fallo inesperado muestra un aviso con Recargar; si falla solo el gráfico, la hoja sigue funcionando.
 
-Vacío de Mis planillas: "Aún no tienes planillas. Crea la primera para empezar a anotar."
+Vacío de Inicio: "Aún no tienes planillas. Crea la primera para empezar a anotar."
 
 ## Adaptación
 
@@ -134,10 +142,11 @@ Vacío de Mis planillas: "Aún no tienes planillas. Crea la primera para empezar
 
 ## Gráfico
 
-Plegado al abrir la hoja. Dos paneles con los mismos meses: barras de ingresos y egresos, y debajo la línea de acumulado. Van separados porque el acumulado puede ser mucho mayor y aplastaría las barras.
+Plegado al entrar. En la hoja, dos paneles con los mismos meses: barras de ingresos y egresos, y debajo la línea de acumulado. Van separados porque el acumulado puede ser mucho mayor y aplastaría las barras.
 
 - Sin depender del color: ingreso, barra llena; egreso, barra clara con contorno. El verde y el terracota solos se confunden en gris y con daltonismo.
-- Los cuatro importes del mes se ven al señalarlo, al tocarlo o con las flechas del teclado. En pantallas angostas van fijos encima, no flotando.
+- En Inicio, solo las barras, por año y del más antiguo al más reciente.
+- Los importes del mes o del año se ven al señalarlo, al tocarlo o con las flechas del teclado. En pantallas angostas van fijos encima, no flotando.
 - Sin importes: explica que falta anotar.
 
 ## Accesibilidad

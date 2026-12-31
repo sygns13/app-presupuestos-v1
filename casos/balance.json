@@ -91,7 +91,14 @@
    "total_egresos": "7250.00",
    "total_balance": "2250.00",
    "te_queda": "2250.00"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2027,
+    "total_ingresos": "9500.00",
+    "total_egresos": "7250.00"
+   }
+  ]
  },
  {
   "nombre": "planilla vacía",
@@ -120,7 +127,8 @@
    "total_egresos": "0.00",
    "total_balance": "0.00",
    "te_queda": "0.00"
-  }
+  },
+  "por_anio": []
  },
  {
   "nombre": "solo egresos",
@@ -159,7 +167,14 @@
    "total_egresos": "50.25",
    "total_balance": "-50.25",
    "te_queda": "-50.25"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2027,
+    "total_ingresos": "0.00",
+    "total_egresos": "50.25"
+   }
+  ]
  },
  {
   "nombre": "saldo inicial negativo",
@@ -202,7 +217,14 @@
    "total_egresos": "0.00",
    "total_balance": "160.00",
    "te_queda": "59.50"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2027,
+    "total_ingresos": "160.00",
+    "total_egresos": "0.00"
+   }
+  ]
  },
  {
   "nombre": "decimales exactos: 0.10 + 0.20",
@@ -246,7 +268,14 @@
    "total_egresos": "0.00",
    "total_balance": "0.30",
    "te_queda": "0.30"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2027,
+    "total_ingresos": "0.30",
+    "total_egresos": "0.00"
+   }
+  ]
  },
  {
   "nombre": "máximos en 200 conceptos por 12 meses",
@@ -370,7 +399,14 @@
    "total_egresos": "2399999999976.00",
    "total_balance": "-2399999999976.00",
    "te_queda": "-2398999999976.01"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2027,
+    "total_ingresos": "0.00",
+    "total_egresos": "2399999999976.00"
+   }
+  ]
  },
  {
   "nombre": "periodo que cruza el año",
@@ -429,7 +465,19 @@
    "total_egresos": "0.00",
    "total_balance": "15.00",
    "te_queda": "15.00"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2026,
+    "total_ingresos": "3.00",
+    "total_egresos": "0.00"
+   },
+   {
+    "anio": 2027,
+    "total_ingresos": "12.00",
+    "total_egresos": "0.00"
+   }
+  ]
  },
  {
   "nombre": "varias líneas el mismo día y en días distintos",
@@ -485,7 +533,14 @@
    "total_egresos": "6.66",
    "total_balance": "13.39",
    "te_queda": "13.39"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2027,
+    "total_ingresos": "20.05",
+    "total_egresos": "6.66"
+   }
+  ]
  },
  {
   "nombre": "primer y último día de mes, con 29/02/2028",
@@ -548,6 +603,13 @@
    "total_egresos": "14.00",
    "total_balance": "-14.00",
    "te_queda": "-14.00"
-  }
+  },
+  "por_anio": [
+   {
+    "anio": 2028,
+    "total_ingresos": "0.00",
+    "total_egresos": "14.00"
+   }
+  ]
  }
 ]

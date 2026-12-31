@@ -86,7 +86,7 @@ test('S5-CA1, CA4 y CA5: lo recién escrito sale impreso, igual que en la hoja y
   const todo = filas!.flat().join('\n')
   expect(todo).toContain('Saldo inicial S/. 100.00')
   expect(todo).toContain(`${cuenta.nombre} · Impreso el`)
-  expect(todo).not.toMatch(/Imprimir|Incluir|Volver|Mis planillas|Finanzas personales|Salud/)
+  expect(todo).not.toMatch(/Imprimir|Incluir|Volver|Inicio|Finanzas personales|Salud/)
 })
 
 test('S8-CA5: la impresión no lleva fondos ni el color principal', async ({ page }) => {
@@ -221,7 +221,7 @@ test('sin poder guardar, avisa y no abre la impresión', async ({ page, context 
   await expect(page).not.toHaveURL(/imprimir/)
 })
 
-test('desde Mis planillas se imprime y se vuelve a la hoja', async ({ page }) => {
+test('desde Inicio se imprime y se vuelve a la hoja', async ({ page }) => {
   await crearPlanilla(page, { nombre: 'Casa' })
   await page.goto('/')
   await page.getByRole('button', { name: 'Acciones de Casa' }).click()

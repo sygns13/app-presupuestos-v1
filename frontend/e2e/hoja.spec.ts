@@ -175,7 +175,7 @@ test('S3-CA9: sin red avisa, y al volver guarda solo', async ({ page, context })
 test('salir enseguida también guarda', async ({ page }) => {
   await abrirPlanilla(page)
   await celda(page, 'Sueldo, enero 2027').fill('123.45')
-  await page.getByRole('link', { name: '← Mis planillas' }).click()
+  await page.getByRole('link', { name: '← Inicio' }).click()
   await expect(page.getByText('S/. 123.45').first()).toBeVisible()
 })
 

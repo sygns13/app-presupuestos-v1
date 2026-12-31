@@ -107,6 +107,12 @@ class Planilla(_DesdeModelo):
     conceptos: list[Concepto]
 
 
+class TotalesAnio(_DesdeModelo):
+    anio: int
+    total_ingresos: Importe
+    total_egresos: Importe
+
+
 class PlanillaResumen(_DesdeModelo):
     id: UUID
     nombre: str
@@ -116,4 +122,6 @@ class PlanillaResumen(_DesdeModelo):
     saldo_inicial: Importe
     total_ingresos: Importe
     total_egresos: Importe
+    # Según la fecha de cada importe; solo años con importes.
+    por_anio: list[TotalesAnio]
     actualizada_en: datetime

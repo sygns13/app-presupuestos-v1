@@ -1,22 +1,25 @@
 import { lazy, Suspense } from 'react'
 import { LimiteError } from '../../app/LimiteError'
 import { Cargando, Esqueleto } from '../../componentes/Avisos'
-import type { Balance } from '../../dominio/balance'
-import type { Moneda } from '../../dominio/importe'
-import type { Mes } from '../../dominio/periodo'
+import type { PropsGrafico } from './Grafico'
 
 // Se descarga al desplegarlo por primera vez.
 const Grafico = lazy(() => import('./Grafico'))
 
-type Props = { id: string; balance: Balance; meses: Mes[]; moneda: Moneda }
 
-export function SeccionGrafico({ id, balance, meses, moneda }: Props) {
-  const vacio = [...balance.ingresos, ...balance.egresos, ...balance.acumulado].every((v) => v === 0)
+type Props = PropsGrafico & {
+  id: string
+  /** Si hay más de un gráfico en la pantalla, cada uno necesita el suyo. */
+  nombre?: string
+}
+
+export function SeccionGrafico({ id, nombre = 'Gráfico', columnas, por, moneda }: Props) {
+  const vacio = columnas.every((c) => !c.ingresos && !c.egresos && !c.acumulado)
   return (
     <section
       id={id}
-      aria-label="Gráfico"
-      className="rounded-tarjeta border-borde bg-superficie mb-4 border px-4 py-4"
+      aria-label={nombre}
+      className="rounded-tarjeta border-borde bg-superficie border px-4 py-4"
     >
       {vacio ? (
         <p className="text-texto-suave">Anota algún importe para ver el gráfico.</p>
@@ -31,11 +34,11 @@ export function SeccionGrafico({ id, balance, meses, moneda }: Props) {
           <Suspense
             fallback={
               <Cargando>
-                <Esqueleto className="h-90" />
+                <Esqueleto className={por === 'mes' ? 'h-90' : 'h-54'} />
               </Cargando>
             }
           >
-            <Grafico balance={balance} meses={meses} moneda={moneda} />
+            <Grafico columnas={columnas} por={por} moneda={moneda} />
           </Suspense>
         </LimiteError>
       )}

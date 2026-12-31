@@ -34,7 +34,8 @@ test('S6-CA9: el HTML escrito por una persona se muestra como texto en toda la a
     conceptos: [{ tipo: 'INGRESO', nombre: malo(2), montos: [['2027-01-05', '1'], ['2027-01-06', '2']] }],
   })
   await page.goto('/')
-  await expect(page.getByRole('link', { name: malo(1) })).toBeVisible()
+  // En el resumen y en su tarjeta.
+  await expect(page.getByRole('link', { name: malo(1) })).toHaveCount(2)
   await page.getByRole('button', { name: `Acciones de ${malo(1)}` }).click()
   await page.getByRole('button', { name: 'Eliminar', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText(malo(1))
