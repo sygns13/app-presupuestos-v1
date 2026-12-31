@@ -57,3 +57,16 @@ test('S6-CA9: el HTML escrito por una persona se muestra como texto en toda la a
   expect(await page.evaluate(() => 'roto' in window)).toBe(false)
   await expect(page.locator('img[src=x]')).toHaveCount(0)
 })
+
+test('S7-CA9: el límite de intentos distingue la IP real que informa el proxy', async ({ request, cuenta }) => {
+  const intentar = async (ip: string) => {
+    const r = await request.post('/api/auth/login', {
+      headers: { Origin: new URL(test.info().project.use.baseURL!).origin, 'X-Forwarded-For': ip },
+      data: { username: cuenta.username, password: 'incorrecta' },
+    })
+    return r.status()
+  }
+  for (let i = 0; i < 5; i++) expect(await intentar('203.0.113.7')).toBe(401)
+  expect(await intentar('203.0.113.7')).toBe(429)
+  expect(await intentar('203.0.113.8')).toBe(401)
+})

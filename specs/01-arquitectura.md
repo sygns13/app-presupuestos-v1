@@ -47,7 +47,7 @@ scripts/verificar.mjs     # puerta de calidad (Windows y Linux)
 compose.yaml              # base: web, api, migrate
 compose.local.yaml        # puertos + red del PostgreSQL existente
 compose.test.yaml         # + PostgreSQL desechable para tests
-compose.vps.yaml          # red/BD del VPS (S7)
+compose.prod.yaml         # VPS: BD propia y Traefik (S7)
 .env.example
 ```
 

@@ -49,7 +49,7 @@ Usar estos términos en UI, código y BD.
 | R9 | Imprimir una planilla | S5 |
 | R10 | Diseño atractivo, profesional y fácil de usar | Todos, cierre en S6 |
 | R11 | Corre en Docker local | S0 |
-| R12 | Corre en el VPS, en un esquema nuevo de PostgreSQL | S7 |
+| R12 | Corre en el VPS con HTTPS, en su propio PostgreSQL | S7 |
 
 ## Decisiones
 

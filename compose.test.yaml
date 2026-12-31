@@ -1,7 +1,8 @@
 # Pruebas: PostgreSQL desechable, separado del de uso diario. Usar siempre con -p finanzas-test.
 services:
   db:
-    image: postgres:15.7
+    # La misma versión que producción.
+    image: postgres:16.15-alpine3.24
     environment:
       POSTGRES_DB: ${PG_BD:?}
       POSTGRES_PASSWORD: solo-pruebas

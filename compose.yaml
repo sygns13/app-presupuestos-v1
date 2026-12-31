@@ -38,6 +38,10 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
+    networks:
+      default:
+        # Nombre único: en la red del proxy puede haber otro servicio llamado `api`.
+        aliases: [finanzas-api]
     restart: unless-stopped
 
   web:

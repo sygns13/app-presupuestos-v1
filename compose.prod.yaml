@@ -1,0 +1,58 @@
+# Producción, detrás de un Traefik que ya existe. Se publica con scripts/desplegar.mjs.
+services:
+  db:
+    image: postgres:16.15-alpine3.24
+    environment:
+      POSTGRES_DB: ${PG_BD:?}
+      POSTGRES_PASSWORD: ${POSTGRES_CLAVE:?}
+      FINANZAS_OWNER_CLAVE: ${FINANZAS_OWNER_CLAVE:?}
+      FINANZAS_APP_CLAVE: ${FINANZAS_APP_CLAVE:?}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      # Solo se ejecuta al crear el volumen.
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h obliga a TCP: el servidor temporal de inicialización solo escucha por socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  migrate:
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    environment:
+      ORIGENES_PERMITIDOS: https://${DOMINIO:?}
+      COOKIE_SEGURA: "true"
+    # Argon2: hasta 4 accesos a la vez, 64 MiB cada uno.
+    mem_limit: 512m
+
+  web:
+    networks: [default, proxy]
+    mem_limit: 64m
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${RED_PROXY:?}"
+      - "traefik.http.routers.finanzas.rule=Host(`${DOMINIO:?}`)"
+      - "traefik.http.routers.finanzas.entrypoints=websecure"
+      - "traefik.http.routers.finanzas.tls.certresolver=${CERTIFICADOS:?}"
+      - "traefik.http.routers.finanzas.middlewares=finanzas-hsts"
+      - "traefik.http.middlewares.finanzas-hsts.headers.stsSeconds=31536000"
+      - "traefik.http.services.finanzas.loadbalancer.server.port=8080"
+
+networks:
+  # Sin salida a internet: aquí solo hablan web, api y db.
+  default:
+    internal: true
+  proxy:
+    external: true
+    name: ${RED_PROXY:?}
+
+volumes:
+  datos:

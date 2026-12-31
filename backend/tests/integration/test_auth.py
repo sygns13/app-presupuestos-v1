@@ -1,4 +1,5 @@
 import hashlib
+import io
 import re
 
 import pytest
@@ -183,6 +184,33 @@ def test_s1_cli_crear_y_cambiar_clave(
     entrar(nuevo_cliente(), nueva)
 
     assert cli(["cambiar-clave", "--username", "nadie"], engine_app) == 1
+
+
+def test_s7_ca5_clave_elegida(
+    nuevo_cliente: NuevoCliente,
+    app: FastAPI,
+    engine_app: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def escribir(texto: str) -> None:
+        monkeypatch.setattr("sys.stdin", io.StringIO(texto))
+
+    crear = ["crear-usuario", "--username", "eva", "--nombre", "Eva", "--elegir"]
+    escribir("\n")
+    assert cli(crear, engine_app) == 1  # vacía: no crea nada
+    escribir("corta con ñ\r\n")
+    assert cli(crear, engine_app) == 0
+    salida = capsys.readouterr()
+    assert "corta" not in salida.out + salida.err
+    assert "fácil de adivinar" in salida.err
+    c = entrar(nuevo_cliente(), Cuenta("eva", "corta con ñ"))
+
+    escribir("una clave bastante larga\n")
+    assert cli(["cambiar-clave", "--username", "eva", "--elegir"], engine_app) == 0
+    assert "Aviso" not in capsys.readouterr().err
+    assert c.get("/api/auth/yo").status_code == 401
+    entrar(nuevo_cliente(), Cuenta("eva", "una clave bastante larga"))
 
 
 def test_s1_datos_invalidos_no_devuelven_la_clave(nuevo_cliente: NuevoCliente) -> None:

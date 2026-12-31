@@ -27,9 +27,9 @@ def buscar_usuario(db: Session, username: str) -> Usuario | None:
     return db.scalar(select(Usuario).where(func.lower(Usuario.username) == username.lower()))
 
 
-def crear_usuario(db: Session, username: str, nombre: str) -> str:
-    """Devuelve la contraseña generada; no se vuelve a poder consultar."""
-    clave = generar_clave()
+def crear_usuario(db: Session, username: str, nombre: str, clave: str | None = None) -> str:
+    """Devuelve la contraseña, generada si no se da; no se vuelve a poder consultar."""
+    clave = clave or generar_clave()
     db.add(Usuario(username=username, nombre=nombre, password_hash=hashear_clave(clave)))
     try:
         db.commit()
@@ -39,8 +39,8 @@ def crear_usuario(db: Session, username: str, nombre: str) -> str:
     return clave
 
 
-def cambiar_clave(db: Session, usuario: Usuario) -> str:
-    clave = generar_clave()
+def cambiar_clave(db: Session, usuario: Usuario, clave: str | None = None) -> str:
+    clave = clave or generar_clave()
     usuario.password_hash = hashear_clave(clave)
     db.execute(delete(Sesion).where(Sesion.usuario_id == usuario.id))
     db.commit()

@@ -56,3 +56,7 @@ node scripts/contrato.mjs             # regenerar tipos tras cambiar la API
 ```
 
 Las pruebas usan su propio PostgreSQL desechable, nunca el de uso diario.
+
+## Producción
+
+Publicar, volver atrás y administrar: [docs/operacion.md](docs/operacion.md).
