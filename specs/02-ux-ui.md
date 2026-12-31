@@ -97,17 +97,22 @@ Aspecto: sereno, cálido, tipo cuaderno de cuentas moderno. Los números son pro
 
 | Token | Claro | Uso |
 |---|---|---|
-| fondo | `#FAF8F4` | Página |
+| primario | `#C60090` | Botón principal, enlaces, foco, icono |
+| primario-fuerte | `#97006D` | Principal y enlaces al pasar el ratón o pulsar |
+| primario-suave | `#FEE7F3` | Fondo de la tarjeta de balance |
+| secundario | `#58307F` | Botón secundario, línea de Acumulado, años del resumen |
+| secundario-suave | `#F2EBFB` | Botón secundario al pasar el ratón, filas de año |
+| fondo | `#FCF7F9` | Página |
 | superficie | `#FFFFFF` | Tarjetas, tabla |
-| texto | `#1F2A2E` | Principal |
-| texto-suave | `#5B676B` | Secundario |
-| borde | `#E3DFD6` | Líneas |
-| borde-campo | `#8A9296` | Contorno de campos (contraste ≥ 3:1) |
-| primario | `#1F5F5B` | Botones, foco |
+| texto | `#2A202B` | Principal |
+| texto-suave | `#685C68` | Texto de apoyo |
+| borde | `#E4DBE0` | Líneas |
+| borde-campo | `#938893` | Contorno de campos (contraste ≥ 3:1), solo sobre `superficie` o `fondo` |
 | ingreso | `#1E7A4C` | Ingresos, balance positivo |
 | egreso | `#B4472E` | Egresos, balance negativo |
 | egreso-claro | `#F2CFC2` | Relleno de las barras de egresos, con contorno `egreso` |
 
+- El fucsia nunca indica ganancia, pérdida ni error: eso es del verde y el terracota. Paleta y medidas en [S8](slices/S8-color.md).
 - Tipografía: Figtree alojada localmente; números con `tabular-nums`, alineados a la derecha.
 - Espaciado en múltiplos de 4 px; radio 10 px; sombras mínimas.
 - Animaciones ≤ 150 ms; se respetan `prefers-reduced-motion`.

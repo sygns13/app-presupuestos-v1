@@ -89,6 +89,24 @@ test('S5-CA1, CA4 y CA5: lo recién escrito sale impreso, igual que en la hoja y
   expect(todo).not.toMatch(/Imprimir|Incluir|Volver|Mis planillas|Finanzas personales|Salud/)
 })
 
+test('S8-CA5: la impresión no lleva fondos ni el color principal', async ({ page }) => {
+  await abrirImpresion(page, await crearPlanilla(page, { conceptos: lista(4, 3, '10') }))
+  await page.emulateMedia({ media: 'print' })
+  const colores = await page.getByRole('article').evaluate((a) => {
+    const raiz = getComputedStyle(document.documentElement)
+    const muestra = document.body.appendChild(document.createElement('i'))
+    muestra.style.color = raiz.getPropertyValue('--color-primario')
+    const primario = getComputedStyle(muestra).color
+    const estilos = [a, ...a.querySelectorAll('*')].map((e) => getComputedStyle(e))
+    return {
+      fondos: [...new Set(estilos.map((e) => e.backgroundColor))],
+      conPrimario: estilos.filter((e) => [e.color, e.borderBottomColor].includes(primario)).length,
+    }
+  })
+  expect(colores.fondos.filter((f) => !['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(f))).toEqual([])
+  expect(colores.conPrimario).toBe(0)
+})
+
 test('S5-CA2: 12 meses y 20 conceptos en una sola hoja horizontal', async ({ page }) => {
   const conceptos = lista(20, 12, '12345.67')
   await abrirImpresion(page, await crearPlanilla(page, { meses: 12, conceptos }))

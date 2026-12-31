@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
+import { enlace } from './estilos'
 
 export function Volver() {
   return (
-    <Link to="/" className="text-primario text-sm font-medium hover:underline">
+    <Link to="/" className={`${enlace} text-sm`}>
       ← Mis planillas
     </Link>
   )

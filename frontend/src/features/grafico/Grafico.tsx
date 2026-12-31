@@ -135,12 +135,12 @@ export default function Grafico({ balance, meses, moneda }: Props) {
             <>
               <polyline
                 points={puntos.map((p) => p.join()).join(' ')}
-                className="stroke-texto fill-none stroke-2"
+                className="stroke-secundario fill-none stroke-2"
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
               {puntos.map(([cx, cy], i) => (
-                <circle key={i} cx={cx} cy={cy} r={activo === i ? 5 : 4} className="fill-texto stroke-superficie stroke-2" />
+                <circle key={i} cx={cx} cy={cy} r={activo === i ? 5 : 4} className="fill-secundario stroke-superficie stroke-2" />
               ))}
             </>
           )

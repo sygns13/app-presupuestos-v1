@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation } from 'react-router'
-import { botonPrimario, campoTexto } from '../../componentes/estilos'
+import { botonPrimario, campoTexto, enlace } from '../../componentes/estilos'
 import { PantallaCentrada } from '../../componentes/PantallaCentrada'
 import { useTitulo } from '../../componentes/useTitulo'
 import { EsperaSesion } from './EsperaSesion'
@@ -81,7 +81,7 @@ function Formulario() {
             type="button"
             onClick={() => setVisible(!visible)}
             aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            className="text-primario absolute inset-y-1 right-1 rounded-md px-3 text-sm font-medium"
+            className={`${enlace} absolute inset-y-1 right-1 rounded-md px-3 text-sm`}
           >
             {visible ? 'Ocultar' : 'Mostrar'}
           </button>

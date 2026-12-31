@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { campoBase, campoTexto } from '../../componentes/estilos'
+import { botonBarra, campoBase, campoTexto } from '../../componentes/estilos'
 import { Volver } from '../../componentes/Volver'
 import type { Balance } from '../../dominio/balance'
 import { MONEDAS, type Moneda } from '../../dominio/importe'
@@ -22,8 +22,6 @@ type Props = {
   alAlternarGrafico: () => void
 }
 
-const botonBarra =
-  'border-borde-campo bg-superficie hover:bg-fondo h-9 rounded-lg border px-3.5 text-sm font-medium disabled:opacity-60'
 const botonLapiz = 'hover:bg-borde/50 text-texto-suave size-9 shrink-0 rounded-lg'
 
 export function CabeceraHoja({

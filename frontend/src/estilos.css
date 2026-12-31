@@ -4,13 +4,17 @@
 /* Tokens de specs/02-ux-ui.md */
 @theme {
   --color-*: initial;
-  --color-fondo: #faf8f4;
+  --color-fondo: #fcf7f9;
   --color-superficie: #ffffff;
-  --color-texto: #1f2a2e;
-  --color-texto-suave: #5b676b;
-  --color-borde: #e3dfd6;
-  --color-borde-campo: #8a9296;
-  --color-primario: #1f5f5b;
+  --color-texto: #2a202b;
+  --color-texto-suave: #685c68;
+  --color-borde: #e4dbe0;
+  --color-borde-campo: #938893;
+  --color-primario: #c60090;
+  --color-primario-fuerte: #97006d;
+  --color-primario-suave: #fee7f3;
+  --color-secundario: #58307f;
+  --color-secundario-suave: #f2ebfb;
   --color-ingreso: #1e7a4c;
   --color-egreso: #b4472e;
   --color-egreso-claro: #f2cfc2;

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { ErrorApi } from '../../api/cliente'
 import { NoEncontrada } from '../../app/NoEncontrada'
 import { Cargando, ErrorCarga, Esqueleto } from '../../componentes/Avisos'
-import { botonPrimario } from '../../componentes/estilos'
+import { botonPrimario, enlace } from '../../componentes/estilos'
 import { useTitulo } from '../../componentes/useTitulo'
 import { Volver } from '../../componentes/Volver'
 import { describirPeriodo } from '../../dominio/periodo'
@@ -60,7 +60,7 @@ function Vista({ planilla }: { planilla: Planilla }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 print:hidden">
         <Link
           to={`/planillas/${planilla.id}`}
-          className="text-primario text-sm font-medium hover:underline"
+          className={`${enlace} text-sm`}
         >
           ← Volver a la hoja
         </Link>

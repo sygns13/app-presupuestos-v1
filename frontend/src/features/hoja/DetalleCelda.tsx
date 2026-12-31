@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { Dialogo } from '../../componentes/Dialogo'
-import { botonPrimario, botonSecundario } from '../../componentes/estilos'
+import { botonPrimario, botonSecundario, enlace } from '../../componentes/estilos'
 import { fechaPorDefecto, formatearFecha, leerFecha } from '../../dominio/fecha'
 import { leerCelda, reemplazarMeses, type Concepto, type Linea } from '../../dominio/hoja'
 import { nuevoId } from '../../dominio/id'
@@ -218,7 +218,7 @@ export function DetalleCelda({ almacen, concepto, mes, moneda, alCopiar, alCerra
             type="button"
             data-agregar
             onClick={agregar}
-            className="text-primario h-10 text-sm font-medium hover:underline"
+            className={`${enlace} h-10 text-sm`}
           >
             + Agregar línea
           </button>

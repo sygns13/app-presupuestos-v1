@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { colorSaldo } from '../../componentes/estilos'
+import { colorSaldo, enlace } from '../../componentes/estilos'
 import { Menu } from '../../componentes/Menu'
 import type { Balance } from '../../dominio/balance'
 import {
@@ -191,7 +191,7 @@ export function TablaHoja({
                         data-agregar
                         onClick={() => agregar(tipo)}
                         disabled={lleno}
-                        className="text-primario disabled:text-texto-suave sticky left-0 h-9 px-4 font-medium hover:underline"
+                        className={`${enlace} disabled:text-texto-suave sticky left-0 h-9 px-4 disabled:no-underline`}
                       >
                         {lleno ? `Máximo ${MAX_CONCEPTOS} conceptos` : `+ ${textoAgregar}`}
                       </button>

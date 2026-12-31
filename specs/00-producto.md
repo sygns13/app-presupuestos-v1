@@ -50,6 +50,8 @@ Usar estos términos en UI, código y BD.
 | R10 | Diseño atractivo, profesional y fácil de usar | Todos, cierre en S6 |
 | R11 | Corre en Docker local | S0 |
 | R12 | Corre en el VPS con HTTPS, en su propio PostgreSQL | S7 |
+| R13 | Fucsia como color principal y paleta derivada de él | S8 |
+| R14 | Resumen general en Inicio: ingresos, egresos y balance de todas las planillas, por año y periodo | S9 |
 
 ## Decisiones
 

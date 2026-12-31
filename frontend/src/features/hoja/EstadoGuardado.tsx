@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { enlace } from '../../componentes/estilos'
 import type { AlmacenHoja, Foto } from './almacen'
 
 function describir({ estado, avisos }: Foto) {
@@ -38,7 +39,7 @@ export function EstadoGuardado({ almacen, foto }: { almacen: AlmacenHoja; foto: 
           type="button"
           onClick={recargar}
           disabled={cargando}
-          className="text-primario font-medium underline"
+          className={`${enlace} underline`}
         >
           Cargar la última versión
         </button>
