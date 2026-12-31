@@ -66,13 +66,15 @@ if (username && password)
     return true
   }
 
+// Recién publicado, el proxy puede tardar en emitir el certificado: 30 s de margen entre todos.
+let margen = https ? 6 : 0
 let fallos = 0
 for (const [nombre, probar] of Object.entries(casos)) {
-  let ok = false
-  // Recién publicado, el proxy puede tardar en emitir el certificado.
-  for (let intento = 0; !ok && intento < (https ? 6 : 1); intento++) {
-    if (intento) await esperar(5000)
-    ok = await probar().catch((e) => (console.error(String(e.cause ?? e)), false))
+  const intentar = () => probar().catch((e) => (console.error(String(e.cause ?? e)), false))
+  let ok = await intentar()
+  while (!ok && margen-- > 0) {
+    await esperar(5000)
+    ok = await intentar()
   }
   if (!ok) fallos++
   console.log(`${ok ? 'OK   ' : 'FALLA'} ${nombre}`)

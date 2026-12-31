@@ -14,6 +14,12 @@ node scripts/desplegar.mjs
 
 La primera vez crea `.env` en el VPS con claves nuevas. No se copian a ningún otro sitio.
 
+### Si el certificado no sale
+
+Solo puede pasar la primera vez o al renovar. El navegador avisa de un certificado no válido y `docker logs traefik` muestra el motivo.
+
+`404 … Certificate not found` es un fallo pasajero de Let's Encrypt. Esperar unos minutos y, en `/var/www/finanzas`, ejecutar `docker compose restart web`: Traefik lo vuelve a pedir. No insistir: hay un máximo de 5 por semana para el mismo dominio.
+
 ## Volver a una versión anterior
 
 ```

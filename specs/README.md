@@ -24,7 +24,7 @@ Cada slice es vertical (BD → API → UI → tests) y deja la app funcionando e
 | S4 | [Egresos y balance](slices/S4-egresos-balance.md) | Hoja completa con balance mensual y acumulado | S3 | **Hecho** (2026-12-30) |
 | S5 | [Impresión](slices/S5-impresion.md) | Imprimir o guardar PDF en A4 | S4 | **Hecho** (2026-12-30) |
 | S6 | [Pulido](slices/S6-pulido.md) | Gráfico, móvil, accesibilidad, casos de error | S5 | **Hecho** (2026-12-30) |
-| S7 | [Despliegue VPS](slices/S7-despliegue-vps.md) | App en producción con HTTPS y vuelta atrás | S6 | Pendiente |
+| S7 | [Despliegue VPS](slices/S7-despliegue-vps.md) | App en producción con HTTPS y vuelta atrás | S6 | **Hecho** (2026-12-30) |
 
 **MVP usable:** S0–S5.
 
